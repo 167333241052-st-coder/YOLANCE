@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BIKE ZONE CO., LTD. - Real-Time Multi-User Stock Audit</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #f4f6f9;
+            --header-bg: #0b1329;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --accent-cyan: #06b6d4;
+            --accent-blue: #0ea5e9;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Prompt', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-primary); padding-bottom: 85px; }
+
+        header {
+            background-color: var(--header-bg); color: #ffffff; padding: 16px 28px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 3px solid var(--accent-cyan); box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            flex-wrap: wrap; gap: 12px;
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .header-brand .logo-icon { font-size: 26px; color: var(--accent-cyan); }
+        .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge-stock { background: rgba(6, 182, 212, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 12px; text-transform: uppercase; }
+        .brand-subtitle { font-size: 11px; color: #94a3b8; letter-spacing: 0.8px; font-weight: 600; margin-top: 2px; text-transform: uppercase; }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
+            border: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; white-space: nowrap;
+        }
+        .btn-primary { background-color: #00b4d8; color: #ffffff; }
+        .btn-primary:hover { background-color: #0096c7; box-shadow: 0 0 10px rgba(0, 180, 216, 0.4); }
+        .btn-green { background-color: var(--accent-green); color: #ffffff; }
+        .btn-green:hover { background-color: #059669; }
+        .btn-danger { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .btn-danger:hover { background-color: var(--accent-red); color: #ffffff; }
+        .btn-outline { background-color: transparent; color: #cbd5e1; border: 1px solid #334155; }
+        .btn-outline:hover { background-color: #1e293b; color: #ffffff; }
+
+        .container { max-width: 1440px; margin: 20px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 16px; }
+
+        .branch-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .branch-btn {
+            padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--border-color); background: #ffffff; color: var(--text-secondary);
+            display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+        }
+        .branch-btn:hover { border-color: #1e3a8a; color: #1e3a8a; }
+        .branch-btn.active { background: #1e3a8a; color: #ffffff; border-color: #1e3a8a; box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2); }
+
+        .meta-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; background: #ffffff; padding: 14px 20px; border-radius: 10px; border: 2px solid var(--border-color); box-shadow: var(--card-shadow); transition: border-color 0.2s; }
+        .meta-bar.missing-alert { border-color: var(--accent-red); background: #fef2f2; }
+        .meta-field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+        .req-star { color: var(--accent-red); font-weight: 800; }
+        .input-missing { border-color: var(--accent-red) !important; background-color: #fff1f2 !important; }
+
+        .scanner-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
+        .card { background-color: var(--card-bg); border-radius: 10px; padding: 20px 24px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #334155; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 14px; flex-wrap: wrap; gap: 6px; }
+        .card-header i { color: var(--accent-cyan); margin-right: 6px; }
+
+        .camera-box { position: relative; width: 100%; min-height: 220px; border-radius: 8px; overflow: hidden; border: 2px solid var(--border-color); background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        #reader { width: 100%; }
+        .camera-controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+        .scan-hint-bar {
+            margin-top: 12px; padding: 11px 14px; border-radius: 8px;
+            background: #f0f9ff; border: 1px solid #bae6fd;
+            font-size: 12px; color: #0369a1; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .manual-bar { display: flex; gap: 8px; margin-top: 10px; align-items: flex-start; }
+        .form-control { width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px; background-color: #f8fafc; color: var(--text-primary); outline: none; }
+        .form-control:focus { border-color: var(--accent-cyan); background-color: #ffffff; }
+
+        .search-box-wrapper { position: relative; width: 100%; flex: 1; }
+        .search-dropdown {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+            max-height: 300px; overflow-y: auto; z-index: 450; display: none;
+        }
+        .search-dropdown.open { display: block; }
+        .search-dropdown-header {
+            padding: 6px 12px; font-size: 11px; font-weight: 700; color: var(--text-secondary);
+            background: #f8fafc; border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .search-dropdown-item {
+            padding: 9px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            transition: background-color 0.12s ease;
+        }
+        .search-dropdown-item:last-child { border-bottom: none; }
+        .search-dropdown-item:hover { background-color: #f0f9ff; }
+        .search-item-main { min-width: 0; flex: 1; }
+        .search-item-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .search-item-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 6px; }
+        .search-item-right { text-align: right; flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--accent-blue); }
+
+        .last-scan-box { border-radius: 10px; padding: 20px; background: #f8fafc; border: 2px dashed #cbd5e1; display: flex; flex-direction: column; justify-content: space-between; height: calc(100% - 34px); }
+        .last-scan-box.active-match { background: #f0fdf4; border: 2px solid var(--accent-green); }
+        .last-scan-box.active-warn { background: #fffbeb; border: 2px solid var(--accent-yellow); }
+        .last-scan-box.active-error { background: #fef2f2; border: 2px solid var(--accent-red); }
+        .scan-prod-name { font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 6px 0; }
+        .scan-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; }
+        .scan-meta span { background: #ffffff; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-color); font-weight: 600; }
+        .scan-compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: auto; }
+        .compare-item { background: #ffffff; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center; }
+        .compare-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .compare-num { font-size: 26px; font-weight: 800; margin-top: 4px; }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+        .kpi-card { background: var(--card-bg); border-radius: 10px; padding: 16px 18px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer; transition: transform 0.15s; }
+        .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-cyan); }
+        .kpi-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .kpi-value { font-size: 22px; font-weight: 800; color: var(--text-primary); margin: 4px 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+        .kpi-unit-tag { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+        .kpi-pieces-badge { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #f1f5f9; color: #334155; }
+        .kpi-subtext { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+        .filter-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.1fr auto; gap: 10px; }
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 1020px; }
+        th { background-color: #f8fafc; color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 12px 12px; border-bottom: 1px solid var(--border-color); }
+        td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        tr:hover { background-color: #f8fafc; }
+
+        .badge { padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+        .badge-ok { background: #dcfce7; color: #166534; }
+        .badge-diff { background: #fef3c7; color: #b45309; }
+        .badge-short { background: #fee2e2; color: #b91c1c; }
+        .badge-wait { background: #f1f5f9; color: #64748b; }
+        .badge-branch { background: #1e3a8a; color: #ffffff; border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 700; }
+
+        .qty-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border-color); background: #ffffff; cursor: pointer; font-weight: 700; color: var(--text-primary); }
+        .qty-btn:hover { background: var(--accent-cyan); color: #ffffff; border-color: var(--accent-cyan); }
+        .qty-direct-input {
+            width: 54px; height: 28px; text-align: center; font-weight: 800; font-size: 13px;
+            border: 1px solid var(--border-color); border-radius: 6px; background: #f8fafc;
+        }
+        .qty-direct-input:focus { border-color: var(--accent-cyan); background: #ffffff; outline: none; }
+        .btn-match-row { padding: 4px 8px; border-radius: 6px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .btn-match-row:hover { background: #10b981; color: #ffffff; }
+
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px); z-index: 999;
+            display: none; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            background: #ffffff; width: 100%; max-width: 460px; border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); overflow: hidden;
+            animation: popIn 0.16s ease-out;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.94); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-header {
+            background: #0b1329; color: #ffffff; padding: 16px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 3px solid var(--accent-cyan);
+        }
+        .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+        .modal-prod-box {
+            background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 14px;
+        }
+        .modal-prod-title { font-size: 17px; font-weight: 800; color: #0f172a; margin: 4px 0 8px; line-height: 1.35; }
+        .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+        .modal-tags span { background: #ffffff; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 5px; font-weight: 600; color: #475569; }
+        .modal-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .modal-stat-pill { background: #f1f5f9; border-radius: 8px; padding: 10px 12px; text-align: center; }
+        .modal-qty-section {
+            background: #ecfdf5; border: 2px solid #6ee7b7; border-radius: 12px; padding: 14px; text-align: center;
+        }
+        .modal-qty-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; }
+        .modal-step-btn {
+            width: 46px; height: 46px; border-radius: 10px; border: 1px solid #cbd5e1;
+            background: #ffffff; font-size: 20px; font-weight: 800; color: #0f172a; cursor: pointer;
+        }
+        .modal-step-btn:active { transform: scale(0.95); }
+        .modal-qty-input {
+            width: 120px; height: 52px; text-align: center; font-size: 28px; font-weight: 800;
+            border: 2px solid var(--accent-green); border-radius: 10px; background: #ffffff; color: #065f46;
+            outline: none;
+        }
+        .quick-add-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+        .quick-chip {
+            padding: 5px 11px; border-radius: 999px; border: 1px solid #10b981;
+            background: #ffffff; color: #047857; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .quick-chip:hover { background: #10b981; color: #ffffff; }
+        .modal-footer {
+            padding: 14px 20px; background: #f8fafc; border-top: 1px solid var(--border-color);
+            display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px;
+        }
+
+        .setup-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+        .setup-error { color: var(--accent-red); font-size: 12px; font-weight: 700; display: none; background: #fef2f2; padding: 8px 12px; border-radius: 6px; border: 1px solid #fecaca; }
+
+        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 11px; color: var(--text-muted); font-weight: 600; flex-wrap: wrap; gap: 10px; }
+        .pagination-btns { display: flex; gap: 4px; }
+        .page-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--border-color); background: #ffffff; cursor: pointer; font-weight: 600; }
+        .page-btn.active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; }
+
+        footer { position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--header-bg); color: #ffffff; padding: 12px 28px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; border-top: 1px solid #1e293b; z-index: 100; flex-wrap: wrap; gap: 10px; }
+        .footer-stats { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+        .stat-label { color: var(--text-muted); }
+        .stat-val { font-weight: 700; color: var(--accent-cyan); margin-left: 4px; }
+
+        @media (max-width: 1180px) { .filter-grid { grid-template-columns: 1fr 1fr 1fr; } }
+        @media (max-width: 1024px) { .scanner-grid { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } .filter-grid { grid-template-columns: 1fr 1fr; } .meta-bar { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 640px) { body { padding-bottom: 115px; } header { padding: 14px 16px; } .container { padding: 0 12px; } .kpi-grid { grid-template-columns: 1fr; } .filter-grid { grid-template-columns: 1fr; } .meta-bar { grid-template-columns: 1fr; } .scan-compare-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-brand">
+            <i class="fa-solid fa-barcode logo-icon"></i>
+            <div>
+                <div class="brand-title">
+                    BIKE ZONE CO., LTD.
+                    <span class="badge-stock">Real-Time Multi-User Audit</span>
+                </div>
+                <div class="brand-subtitle">INVENTORY VERIFICATION & BARCODE CONTROL CENTER</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline" onclick="openSetupModal(true)"><i class="fa-solid fa-user-pen"></i> ข้อมูลทีมนับ</button>
+            <button class="btn btn-outline" onclick="loadStockData()"><i class="fa-solid fa-rotate"></i> Sync Sheets</button>
+            <button class="btn btn-green" onclick="exportAuditCSV()"><i class="fa-solid fa-file-excel"></i> ส่งออก Excel / CSV</button>
+            <button class="btn btn-danger" onclick="resetAllCounts()"><i class="fa-solid fa-trash-can"></i> ล้างยอดนับ</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="branch-tabs" id="branchTabsContainer">
+            <button class="branch-btn active" onclick="setBranchFilter('ALL')">รวมทุกสาขา (0)</button>
+        </div>
+
+        <div class="meta-bar" id="metaBarContainer">
+            <div class="meta-field">
+                <label>รหัสทีม (เช่น T1) <span class="req-star">*</span></label>
+                <input type="text" id="teamCodeInput" class="form-control" placeholder="บังคับระบุรหัสทีม..." oninput="saveMeta()">
+            </div>
+            <div class="meta-field">
+                <label>ชื่อผู้ตรวจนับ <span class="req-star">*</span></label>
+                <input type="text" id="staffNameInput" class="form-control" placeholder="บังคับระบุชื่อผู้ตรวจนับ..." oninput="saveMeta()">
+            </div>
+            <div class="meta-field">
+                <label>ชื่อผู้สังเกต <span class="req-star">*</span></label>
+                <input type="text" id="observerNameInput" class="form-control" placeholder="บังคับระบุชื่อผู้สังเกต..." oninput="saveMeta()">
+            </div>
+            <div class="meta-field">
+                <label>วันที่ตรวจนับ <span class="req-star">*</span></label>
+                <input type="date" id="auditDateInput" class="form-control" onchange="saveMeta()">
+            </div>
+        </div>
+
+        <div class="scanner-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fa-solid fa-camera"></i> BARCODE SCANNER </span>
+                    <span id="dbStatusBadge" style="font-size: 11px; color: var(--accent-cyan);">⏳ กำลังโหลด...</span>
+                </div>
+                <div class="camera-box">
+                    <div id="reader"></div>
+                    <div id="cameraPlaceholder" style="padding: 24px; text-align: center; color: #94a3b8;">
+                        <i class="fa-solid fa-camera" style="font-size: 32px; margin-bottom: 10px; color: var(--accent-cyan);"></i>
+                        <div style="font-size: 13px; margin-bottom: 12px;">กดปุ่มด้านล่างเพื่อเปิดกล้องสแกนบาร์โค้ด</div>
+                        <button class="btn btn-primary" onclick="startCamera()"><i class="fa-solid fa-video"></i> เปิดกล้องสแกนบาร์โค้ด</button>
+                    </div>
+                </div>
+                <div class="camera-controls">
+                    <select id="cameraSelect" class="form-control" style="flex: 1; display: none;" onchange="switchCamera()"></select>
+                    <button id="stopCamBtn" class="btn btn-danger" style="display: none;" onclick="stopCamera()"><i class="fa-solid fa-stop"></i> ปิดกล้อง</button>
+                </div>
+
+                <div class="scan-hint-bar">
+                    <i class="fa-solid fa-bolt" style="font-size:15px;"></i>
+                    <span>เมื่อสแกนบาร์โค้ดติด หน้าต่างข้อมูลสินค้าและช่องพิมพ์จำนวนบวกเพิ่มจะเด้งขึ้นมาอัตโนมัติ (กล้องจะพักชั่วคราวไม่สแกนซ้ำ)</span>
+                </div>
+
+                <div class="manual-bar">
+                    <div class="search-box-wrapper" id="manualSearchBoxWrapper">
+                        <input type="text" id="manualCodeInput" class="form-control" autocomplete="off"
+                            placeholder="พิมพ์ตัวอักษรเพื่อค้นหา (เช่น a) หรือบาร์โค้ด..."
+                            oninput="renderSearchDropdown('manualCodeInput', 'manualSearchDropdown')"
+                            onfocus="renderSearchDropdown('manualCodeInput', 'manualSearchDropdown')"
+                            onkeypress="if(event.key==='Enter') handleManualAdd()">
+                        <div class="search-dropdown" id="manualSearchDropdown"></div>
+                    </div>
+                    <button class="btn btn-primary" onclick="handleManualAdd()"><i class="fa-solid fa-magnifying-glass-plus"></i> ค้นหา / ใส่จำนวน</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fa-solid fa-clipboard-check"></i> LIVE SCAN VERIFICATION (ผลการตรวจนับล่าสุด)</span>
+                    <span id="realtimeStatusBadge" style="font-size: 11px;">🔄 กำลังเชื่อมต่อ Real-time...</span>
+                </div>
+                <div class="last-scan-box" id="lastScanBox">
+                    <div>
+                        <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan);" id="scanCodeLabel">พร้อมตรวจนับสต๊อก...</div>
+                        <div class="scan-prod-name" id="scanProdName">ส่องบาร์โค้ดหรือพิมพ์รหัสเพื่อกรอกจำนวนสินค้า</div>
+                        <div class="scan-meta" id="scanMetaInfo" style="display: none;">
+                            <span id="scanBranchTag" style="background:#1e3a8a; color:#fff;">สาขา: -</span>
+                            <span id="scanBarcodeTag">บาร์โค้ด: -</span>
+                            <span id="scanGroup">กลุ่ม: -</span>
+                            <span id="scanScope">ขอบเขต: -</span>
+                            <span id="scanWhoTag" style="color:#059669;">นับล่าสุดโดย: -</span>
+                        </div>
+                    </div>
+
+                    <div class="scan-compare-grid">
+                        <div class="compare-item">
+                            <div class="compare-label">ยอดในระบบ (System)</div>
+                            <div class="compare-num" id="scanSysQty" style="color: var(--accent-blue);">0</div>
+                        </div>
+                        <div class="compare-item">
+                            <div class="compare-label">นับได้จริงรวม (Counted)</div>
+                            <div class="compare-num" id="scanActualQty" style="color: var(--accent-green);">0</div>
+                        </div>
+                        <div class="compare-item">
+                            <div class="compare-label">ผลต่าง (Diff)</div>
+                            <div class="compare-num" id="scanDiffQty" style="color: var(--text-secondary);">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card" onclick="setStatusFilter('ALL')">
+                <div>
+                    <div class="kpi-title">ทั้งหมด (TOTAL)</div>
+                    <div class="kpi-value"><span id="kpiTotalSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
+                    <div class="kpi-pieces-badge" style="background:#e0f2fe; color:#0369a1;" id="kpiTotalPieces">รวมระบบ 0 ชิ้น</div>
+                    <div class="kpi-subtext">รายการทั้งหมดในสาขาที่เลือก</div>
+                </div>
+            </div>
+            <div class="kpi-card" onclick="setStatusFilter('UNAUDITED')">
+                <div>
+                    <div class="kpi-title">ยังไม่นับ (PENDING)</div>
+                    <div class="kpi-value" style="color: #64748b;"><span id="kpiUnauditedSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
+                    <div class="kpi-pieces-badge" id="kpiUnauditedPieces">ยอดระบบ 0 ชิ้น</div>
+                    <div class="kpi-subtext">รายการที่รอดำเนินการ</div>
+                </div>
+            </div>
+            <div class="kpi-card" onclick="setStatusFilter('MATCH')">
+                <div>
+                    <div class="kpi-title">ตรงตามระบบ (MATCHED)</div>
+                    <div class="kpi-value" style="color: var(--accent-green);"><span id="kpiMatchedSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
+                    <div class="kpi-pieces-badge" style="background:#dcfce7; color:#166534;" id="kpiMatchedPieces">นับได้ 0 ชิ้น</div>
+                    <div class="kpi-subtext">ยอดนับจริงเท่ากับระบบ</div>
+                </div>
+            </div>
+            <div class="kpi-card" onclick="setStatusFilter('SHORT')">
+                <div>
+                    <div class="kpi-title">ขาด (SHORTAGE)</div>
+                    <div class="kpi-value" style="color: var(--accent-red);"><span id="kpiShortSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
+                    <div class="kpi-pieces-badge" style="background:#fee2e2; color:#b91c1c;" id="kpiShortPieces">ขาดรวม 0 ชิ้น</div>
+                    <div class="kpi-subtext">นับได้น้อยกว่ายอดระบบ</div>
+                </div>
+            </div>
+            <div class="kpi-card" onclick="setStatusFilter('OVER')">
+                <div>
+                    <div class="kpi-title">เกิน (OVERAGE)</div>
+                    <div class="kpi-value" style="color: var(--accent-yellow);"><span id="kpiOverSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
+                    <div class="kpi-pieces-badge" style="background:#fef3c7; color:#b45309;" id="kpiOverPieces">เกินรวม +0 ชิ้น</div>
+                    <div class="kpi-subtext">นับได้มากกว่ายอดระบบ</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span><i class="fa-solid fa-list-check"></i> INVENTORY STOCK AUDIT LEDGER (ตารางตรวจนับสต๊อกสินค้า)</span>
+                <div style="font-size: 12px; color: var(--text-muted); font-weight: 500;">
+                    แสดง
+                    <select id="rowsPerPage" onchange="currentPage=1; renderTable();" style="padding: 3px 6px; border-radius: 4px; border: 1px solid var(--border-color);">
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    รายการ
+                </div>
+            </div>
+
+            <div class="filter-grid" style="margin-bottom: 16px;">
+                <div class="search-box-wrapper" id="searchBoxWrapper">
+                    <input type="text" id="searchInput" class="form-control" autocomplete="off"
+                        placeholder="พิมพ์ตัวอักษรเพื่อค้นหา เช่น a, น้ำ... (คลิกเลือกเพื่อกรอกยอดทันที)"
+                        oninput="currentPage=1; applyFilters(); renderSearchDropdown('searchInput', 'searchDropdown');"
+                        onfocus="renderSearchDropdown('searchInput', 'searchDropdown')">
+                    <div class="search-dropdown" id="searchDropdown"></div>
+                </div>
+                <select id="groupFilter" class="form-control" onchange="currentPage=1; applyFilters();">
+                    <option value="">ทุกกลุ่มสินค้า</option>
+                </select>
+                <select id="scopeFilter" class="form-control" onchange="currentPage=1; applyFilters();">
+                    <option value="">ทุกขอบเขต</option>
+                </select>
+                <select id="statusFilter" class="form-control" onchange="currentPage=1; applyFilters();">
+                    <option value="ALL">ทุกสถานะ</option>
+                    <option value="UNAUDITED">ยังไม่นับ</option>
+                    <option value="AUDITED">นับแล้วทั้งหมด</option>
+                    <option value="MATCH">ตรงตามระบบ</option>
+                    <option value="SHORT">ขาด</option>
+                    <option value="OVER">เกิน</option>
+                    <option value="DIFF">ขาด / เกินทั้งหมด</option>
+                </select>
+                <select id="sysQtySort" class="form-control" onchange="currentPage=1; applyFilters();">
+                    <option value="DEFAULT">ยอดระบบ: ตามชีต</option>
+                    <option value="ASC">ยอดระบบ: น้อยไปมาก</option>
+                    <option value="DESC">ยอดระบบ: มากไปน้อย</option>
+                </select>
+                <button class="btn btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: center;" onclick="clearFilters()">
+                    <i class="fa-solid fa-filter-circle-xmark"></i> ล้างตัวกรอง
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>สาขา</th>
+                            <th>รหัสสินค้า / บาร์โค้ด</th>
+                            <th>ชื่อสินค้า (PRODUCT DETAILS)</th>
+                            <th>กลุ่ม / ขอบเขต</th>
+                            <th style="text-align: right;">ยอดระบบ</th>
+                            <th style="text-align: center;">นับจริงรวม (พิมพ์แก้ได้)</th>
+                            <th style="text-align: right;">ผลต่าง</th>
+                            <th>สถานะ / ผู้นับ</th>
+                            <th>หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+                <div id="tableInfo">กำลังโหลดข้อมูล...</div>
+                <div class="pagination-btns" id="paginationBtns"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal บังคับกรอกข้อมูลทีมงานก่อนเริ่มงาน -->
+    <div class="modal-backdrop" id="setupProfileModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px;">
+                    <i class="fa-solid fa-id-card-clip" style="color:var(--accent-cyan);"></i>
+                    <span>ลงทะเบียนทีมตรวจนับก่อนเริ่มงาน</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div style="font-size:12px; color:#475569; background:#f0f9ff; padding:10px 12px; border-radius:8px; border:1px solid #bae6fd;">
+                    กรุณากรอกข้อมูลทีมงานให้ครบทั้ง 4 ช่องก่อนเริ่มสแกนหรือนับสต๊อก (ข้อมูลนี้จะถูกบันทึกติดไปกับทุกรายการและแสดงในไฟล์ Excel ที่ส่งออก)
+                </div>
+                <div class="setup-field">
+                    <label>1. รหัสทีม (เช่น T1) <span class="req-star">*</span></label>
+                    <input type="text" id="setupTeamInput" class="form-control" placeholder="ระบุรหัสทีม เช่น T1, T2...">
+                </div>
+                <div class="setup-field">
+                    <label>2. ชื่อผู้ตรวจนับ <span class="req-star">*</span></label>
+                    <input type="text" id="setupStaffInput" class="form-control" placeholder="ระบุชื่อผู้ตรวจนับ...">
+                </div>
+                <div class="setup-field">
+                    <label>3. ชื่อผู้สังเกต <span class="req-star">*</span></label>
+                    <input type="text" id="setupObserverInput" class="form-control" placeholder="ระบุชื่อผู้สังเกต...">
+                </div>
+                <div class="setup-field">
+                    <label>4. วันที่ตรวจนับ <span class="req-star">*</span></label>
+                    <input type="date" id="setupDateInput" class="form-control">
+                </div>
+                <div class="setup-error" id="setupErrorBox">
+                    ⚠️ กรุณากรอกข้อมูลให้ครบทุกช่องก่อนเริ่มทำงาน
+                </div>
+            </div>
+            <div class="modal-footer" style="grid-template-columns: 1fr;">
+                <button type="button" class="btn btn-green" style="justify-content:center; padding:13px; font-size:15px;" onclick="submitSetupModal()">
+                    <i class="fa-solid fa-circle-check"></i> บันทึกข้อมูลและเริ่มทำงาน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup Modal สำหรับแสดงรายละเอียดสินค้าและใส่จำนวนบวกเพิ่ม -->
+    <div class="modal-backdrop" id="scanQtyModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px;">
+                    <i class="fa-solid fa-box-open" style="color:var(--accent-cyan);"></i>
+                    <span id="modalHeaderTitle">บันทึกจำนวนสินค้า (บวกเพิ่ม)</span>
+                </div>
+                <button type="button" onclick="closeScanModal()" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-prod-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <span style="font-size:12px; font-weight:800; color:#0284c7;" id="modalCodeText">รหัส: -</span>
+                        <span class="badge-branch" id="modalBranchText">CNX</span>
+                    </div>
+                    <div class="modal-prod-title" id="modalProdName">ชื่อสินค้า</div>
+                    <div class="modal-tags" id="modalTags"></div>
+                </div>
+
+                <div class="modal-stats-row">
+                    <div class="modal-stat-pill">
+                        <div style="font-size:11px; font-weight:700; color:#64748b;">ยอดในระบบ</div>
+                        <div style="font-size:20px; font-weight:800; color:#0ea5e9; margin-top:2px;" id="modalSysQty">0</div>
+                    </div>
+                    <div class="modal-stat-pill">
+                        <div style="font-size:11px; font-weight:700; color:#64748b;">นับไปแล้วก่อนหน้านี้</div>
+                        <div style="font-size:20px; font-weight:800; color:#10b981; margin-top:2px;" id="modalPrevQty">0</div>
+                    </div>
+                </div>
+
+                <div class="modal-qty-section">
+                    <div style="font-size:13px; font-weight:800; color:#065f46;">ระบุจำนวนที่นับเพิ่มครั้งนี้ (+)</div>
+                    <div class="modal-qty-controls">
+                        <button type="button" class="modal-step-btn" onclick="stepModalQty(-1)">-</button>
+                        <input type="number" id="modalAddQtyInput" class="modal-qty-input" value="1" min="1" inputmode="numeric"
+                            oninput="updateModalPreview()"
+                            onkeypress="if(event.key==='Enter') submitScanModal()">
+                        <button type="button" class="modal-step-btn" onclick="stepModalQty(1)">+</button>
+                    </div>
+                    <div class="quick-add-row">
+                        <button type="button" class="quick-chip" onclick="setModalAddQty(1)">1 ชิ้น</button>
+                        <button type="button" class="quick-chip" onclick="addToModalQty(5)">+5</button>
+                        <button type="button" class="quick-chip" onclick="addToModalQty(10)">+10</button>
+                        <button type="button" class="quick-chip" onclick="addToModalQty(20)">+20</button>
+                    </div>
+                    <div style="margin-top:10px; font-size:12px; font-weight:700; color:#047857;" id="modalNewTotalPreview">
+                        ยอดรวมหลังบันทึก: 1 ชิ้น
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" style="color:#475569; border-color:#cbd5e1; justify-content:center; padding:12px;" onclick="closeScanModal()">
+                    ยกเลิก
+                </button>
+                <button type="button" class="btn btn-green" style="justify-content:center; padding:12px; font-size:15px;" onclick="submitScanModal()">
+                    <i class="fa-solid fa-check"></i> บวกเพิ่มและบันทึก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-stats">
+            <div><span class="stat-label">สาขา:</span><span class="stat-val" id="footerBranch">รวมทุกสาขา</span></div>
+            <div><span class="stat-label">ทีม/ผู้ตรวจนับ/ผู้สังเกต:</span><span class="stat-val" id="footerStaff">-</span></div>
+            <div><span class="stat-label">รวมยอดในระบบ:</span><span class="stat-val" id="footerSysUnits">0</span></div>
+            <div><span class="stat-label">รวมยอดนับจริง:</span><span class="stat-val" id="footerActualUnits" style="color: #10b981;">0</span></div>
+        </div>
+        <div>© BIKE ZONE CO., LTD. - REAL-TIME MULTI-USER STOCK AUDIT</div>
+    </footer>
+
+    <script>
+        const SHEET_ID = '14zmQVjz1Cbt28dcA8EMiOZU7H5Mq8U6ztFV-zVvZcZI';
+        const GID = '';
+        const FIREBASE_URL = 'https://yolance-stock-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+        let stockList = [];
+        let filteredList = [];
+        let auditRecords = {};
+        let selectedBranch = 'ALL';
+        let currentPage = 1;
+        let html5QrCode = null;
+        let isCameraRunning = false;
+        let isModalOpen = false;
+        let modalTargetItem = null;
+        let modalRawCode = '';
+        let sseStream = null;
+        let lastActiveRowId = '';
+
+        function escapeHtml(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getThaiDateISO() {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Bangkok',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(new Date());
+            const y = parts.find(p => p.type === 'year').value;
+            const m = parts.find(p => p.type === 'month').value;
+            const d = parts.find(p => p.type === 'day').value;
+            return `${y}-${m}-${d}`;
+        }
+
+        document.getElementById('teamCodeInput').value = localStorage.getItem('bz_team') || '';
+        document.getElementById('staffNameInput').value = localStorage.getItem('bz_staff') || '';
+        document.getElementById('observerNameInput').value = localStorage.getItem('bz_observer') || '';
+        document.getElementById('auditDateInput').value = localStorage.getItem('bz_date') || getThaiDateISO();
+        updateFooterStaff();
+        validateMetaInputs();
+
+        function isMetaComplete() {
+            const team = document.getElementById('teamCodeInput').value.trim();
+            const staff = document.getElementById('staffNameInput').value.trim();
+            const observer = document.getElementById('observerNameInput').value.trim();
+            const dateVal = document.getElementById('auditDateInput').value.trim();
+            return Boolean(team && staff && observer && dateVal);
+        }
+
+        function validateMetaInputs() {
+            const fields = [
+                document.getElementById('teamCodeInput'),
+                document.getElementById('staffNameInput'),
+                document.getElementById('observerNameInput'),
+                document.getElementById('auditDateInput')
+            ];
+            let hasMissing = false;
+            fields.forEach(el => {
+                if (!el.value.trim()) {
+                    el.classList.add('input-missing');
+                    hasMissing = true;
+                } else {
+                    el.classList.remove('input-missing');
+                }
+            });
+            const bar = document.getElementById('metaBarContainer');
+            if (hasMissing) bar.classList.add('missing-alert');
+            else bar.classList.remove('missing-alert');
+            return !hasMissing;
+        }
+
+        function ensureProfileBeforeAction() {
+            if (validateMetaInputs()) return true;
+            openSetupModal(false);
+            return false;
+        }
+
+        function openSetupModal(isManualEdit = false) {
+            document.getElementById('setupTeamInput').value = document.getElementById('teamCodeInput').value.trim();
+            document.getElementById('setupStaffInput').value = document.getElementById('staffNameInput').value.trim();
+            document.getElementById('setupObserverInput').value = document.getElementById('observerNameInput').value.trim();
+            document.getElementById('setupDateInput').value = document.getElementById('auditDateInput').value || getThaiDateISO();
+            document.getElementById('setupErrorBox').style.display = isManualEdit ? 'none' : 'block';
+            document.getElementById('setupProfileModal').classList.add('open');
+        }
+
+        function submitSetupModal() {
+            const team = document.getElementById('setupTeamInput').value.trim();
+            const staff = document.getElementById('setupStaffInput').value.trim();
+            const observer = document.getElementById('setupObserverInput').value.trim();
+            const dateVal = document.getElementById('setupDateInput').value.trim();
+
+            if (!team || !staff || !observer || !dateVal) {
+                document.getElementById('setupErrorBox').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('teamCodeInput').value = team;
+            document.getElementById('staffNameInput').value = staff;
+            document.getElementById('observerNameInput').value = observer;
+            document.getElementById('auditDateInput').value = dateVal;
+            saveMeta();
+            document.getElementById('setupProfileModal').classList.remove('open');
+        }
+
+        function saveMeta() {
+            localStorage.setItem('bz_team', document.getElementById('teamCodeInput').value.trim());
+            localStorage.setItem('bz_staff', document.getElementById('staffNameInput').value.trim());
+            localStorage.setItem('bz_observer', document.getElementById('observerNameInput').value.trim());
+            localStorage.setItem('bz_date', document.getElementById('auditDateInput').value);
+            validateMetaInputs();
+            updateFooterStaff();
+        }
+
+        function updateFooterStaff() {
+            const team = document.getElementById('teamCodeInput').value.trim();
+            const staff = document.getElementById('staffNameInput').value.trim();
+            const observer = document.getElementById('observerNameInput').value.trim();
+            const label = [
+                team ? `[${team}]` : '',
+                staff || 'ยังไม่ระบุผู้นับ',
+                observer ? `(ผู้สังเกต: ${observer})` : ''
+            ].filter(Boolean).join(' ');
+            document.getElementById('footerStaff').innerText = label;
+        }
+
+        if (!isMetaComplete()) {
+            openSetupModal(true);
+        }
+
+        function connectRealtimeStream() {
+            const badge = document.getElementById('realtimeStatusBadge');
+            if (sseStream) {
+                sseStream.close();
+                sseStream = null;
+            }
+
+            try {
+                sseStream = new EventSource(`${FIREBASE_URL}/audit_records.json`);
+
+                sseStream.addEventListener('put', (e) => {
+                    const msg = JSON.parse(e.data);
+                    if (msg.path === '/') {
+                        auditRecords = msg.data || {};
+                    } else {
+                        const rowKey = msg.path.replace(/^\//, '');
+                        if (msg.data === null) delete auditRecords[rowKey];
+                        else auditRecords[rowKey] = msg.data;
+                    }
+                    syncExtraItemsFromRecords();
+                    applyFilters();
+                    if (lastActiveRowId) {
+                        const activeItem = stockList.find(i => i.rowId === lastActiveRowId);
+                        if (activeItem) updateLastScanCard(activeItem, auditRecords[lastActiveRowId]);
+                    }
+                    badge.innerHTML = '<span style="color:#10b981; font-weight:700;">🟢 ออนไลน์ Real-Time </span>';
+                });
+
+                sseStream.addEventListener('patch', (e) => {
+                    const msg = JSON.parse(e.data);
+                    if (msg.path === '/' && msg.data) {
+                        Object.assign(auditRecords, msg.data);
+                    } else if (msg.data) {
+                        const rowKey = msg.path.replace(/^\//, '');
+                        auditRecords[rowKey] = { ...(auditRecords[rowKey] || {}), ...msg.data };
+                    }
+                    syncExtraItemsFromRecords();
+                    applyFilters();
+                    if (lastActiveRowId) {
+                        const activeItem = stockList.find(i => i.rowId === lastActiveRowId);
+                        if (activeItem) updateLastScanCard(activeItem, auditRecords[lastActiveRowId]);
+                    }
+                });
+
+                sseStream.onerror = () => {
+                    badge.innerHTML = '<span style="color:#f59e0b; font-weight:700;">🟡 กำลังเชื่อมต่อ Real-time ใหม่...</span>';
+                };
+            } catch (err) {
+                badge.innerHTML = '<span style="color:#ef4444; font-weight:700;">❌ เชื่อมต่อขัดข้อง</span>';
+            }
+        }
+
+        function syncExtraItemsFromRecords() {
+            Object.keys(auditRecords).forEach(key => {
+                if (key.startsWith('EXTRA_') && !stockList.some(i => i.rowId === key)) {
+                    const rec = auditRecords[key];
+                    stockList.unshift({
+                        rowId: key,
+                        branch: rec.branch || 'CNX',
+                        code: rec.rawCode || key.replace('EXTRA_', ''),
+                        barcode: rec.rawCode || '',
+                        ref1: '', ref2: '',
+                        name: '⚠️ สินค้าไม่พบในฐานข้อมูลหลัก',
+                        brand: '-', group: 'นอกระบบ', unit: 'ชิ้น',
+                        sysQty: 0, scope: 'นอกระบบ', size: '', color: '', shelf: '-'
+                    });
+                }
+            });
+        }
+
+        function playBeep(type = 'ok') {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = type === 'error' ? 'sawtooth' : 'sine';
+                osc.frequency.setValueAtTime(type === 'ok' ? 1100 : (type === 'detect' ? 920 : (type === 'warn' ? 750 : 280)), ctx.currentTime);
+                osc.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + (type === 'detect' ? 0.08 : (type === 'error' ? 0.25 : 0.12)));
+            } catch(e) {}
+        }
+
+        async function loadStockData() {
+            const badge = document.getElementById('dbStatusBadge');
+            badge.innerText = '⏳ กำลังซิงค์ข้อมูล...';
+            badge.style.color = '#06b6d4';
+
+            const gidParam = GID ? `&gid=${encodeURIComponent(GID)}` : '';
+            const exportUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv${gidParam}&t=${Date.now()}`;
+            const gvizUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv${gidParam}&t=${Date.now()}`;
+            const urls = [
+                exportUrl,
+                'https://corsproxy.io/?' + encodeURIComponent(exportUrl),
+                gvizUrl
+            ];
+
+            let csvText = '';
+            for (let u of urls) {
+                try {
+                    let res = await fetch(u);
+                    if (res.ok) {
+                        let text = await res.text();
+                        if (text && text.trim().length > 0 && !text.includes('<!DOCTYPE html>')) {
+                            csvText = text;
+                            break;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (!csvText) {
+                badge.innerText = '❌ โหลดไม่ได้ (ตรวจสอบสิทธิ์แชร์ชีต)';
+                badge.style.color = '#ef4444';
+                return;
+            }
+
+            parseStockCSV(csvText);
+            badge.innerText = `✅ ซิงค์แล้ว (${stockList.length.toLocaleString()} รายการ)`;
+            badge.style.color = '#10b981';
+        }
+
+        function parseFullCSV(text) {
+            const rows = []; let row = []; let cell = ''; let inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                let c = text[i], nextC = text[i + 1];
+                if (c === '"') {
+                    if (inQuotes && nextC === '"') { cell += '"'; i++; }
+                    else { inQuotes = !inQuotes; }
+                } else if (c === ',' && !inQuotes) {
+                    row.push(cell.trim()); cell = '';
+                } else if ((c === '\r' || c === '\n') && !inQuotes) {
+                    if (c === '\r' && nextC === '\n') i++;
+                    row.push(cell.trim());
+                    if (row.some(r => r !== '')) rows.push(row);
+                    row = []; cell = '';
+                } else { cell += c; }
+            }
+            if (cell !== '' || row.length > 0) {
+                row.push(cell.trim());
+                if (row.some(r => r !== '')) rows.push(row);
+            }
+            return rows;
+        }
+
+        function parseStockCSV(text) {
+            const rows = parseFullCSV(text);
+            if (rows.length < 2) return;
+
+            let headerIdx = rows.findIndex(r => r.some(c => c.includes('รหัสสินค้า') || c.includes('ชื่อสินค้า')));
+            if (headerIdx === -1) headerIdx = 0;
+
+            const headers = rows[headerIdx].map(h => h.trim());
+            const findCol = (keywords, fallback) => {
+                const idx = headers.findIndex(h => keywords.some(k => h.includes(k)));
+                return idx !== -1 ? idx : fallback;
+            };
+
+            const idxCode = findCol(['รหัสสินค้า'], 0);
+            const idxName = findCol(['ชื่อสินค้า'], 1);
+            const idxBrand = findCol(['แบรนด์'], 2);
+            const idxGroup = findCol(['กลุ่ม'], 3);
+            const idxUnit = findCol(['หน่วย'], 4);
+            const idxSysQty = findCol(['ยอดยกมา', 'ยอดคงเหลือ', 'คงเหลือ'], 6);
+            const idxScope = findCol(['ขอบเขต'], 7);
+            const idxBarcode = findCol(['ชื่อบาร์โค้ด', 'บาร์โค้ด'], 8);
+            const idxRef1 = findCol(['รหัสอ้างอิง 1'], 9);
+            const idxRef2 = findCol(['รหัสอ้างอิง 2'], 10);
+            const idxSize = findCol(['ขนาด'], 11);
+            const idxColor = findCol(['สี'], 12);
+            const idxShelf = findCol(['ช่วงไซส์', 'ช่วงราคา'], 13);
+            const idxBranch = findCol(['สาขา'], 23);
+
+            const parsed = [];
+            rows.slice(headerIdx + 1).forEach((r, i) => {
+                const code = String(r[idxCode] || '').trim();
+                const name = String(r[idxName] || '').trim();
+                if (!code && !name) return;
+                if (code === 'รหัสสินค้า' || code === 'text') return;
+
+                const rowId = `ROW_${i + 1}`;
+                const sysQty = parseFloat(String(r[idxSysQty] || '0').replace(/,/g, '')) || 0;
+                const branch = String(r[idxBranch] || 'CNX').trim().toUpperCase();
+
+                parsed.push({
+                    rowId: rowId,
+                    branch: branch,
+                    code: code || '-',
+                    barcode: String(r[idxBarcode] || '').trim(),
+                    ref1: String(r[idxRef1] || '').trim(),
+                    ref2: String(r[idxRef2] || '').trim(),
+                    name: name || 'ไม่มีชื่อสินค้า',
+                    brand: String(r[idxBrand] || '').trim(),
+                    group: String(r[idxGroup] || 'ทั่วไป').trim(),
+                    unit: String(r[idxUnit] || 'ชิ้น').trim(),
+                    sysQty: sysQty,
+                    scope: String(r[idxScope] || 'ตรวจนับ').trim(),
+                    size: String(r[idxSize] || '').trim(),
+                    color: String(r[idxColor] || '').trim(),
+                    shelf: String(r[idxShelf] || '-').trim()
+                });
+            });
+
+            stockList = parsed;
+            syncExtraItemsFromRecords();
+            renderBranchTabs();
+            populateDropdowns();
+            applyFilters();
+        }
+
+        function renderBranchTabs() {
+            const counts = { ALL: stockList.length };
+            stockList.forEach(i => { counts[i.branch] = (counts[i.branch] || 0) + 1; });
+            const branchNames = { 'ALL': 'รวมทุกสาขา', 'CNX': 'สาขาเชียงใหม่ (CNX)', 'HQ': 'สำนักงานใหญ่ (HQ)', 'BKK': 'สาขากรุงเทพ (BKK)' };
+            const keys = ['ALL', ...Object.keys(counts).filter(k => k !== 'ALL').sort()];
+
+            document.getElementById('branchTabsContainer').innerHTML = keys.map(k => `
+                <button class="branch-btn ${selectedBranch === k ? 'active' : ''}" onclick="setBranchFilter('${k}')">
+                    <i class="fa-solid ${k === 'ALL' ? 'fa-building' : 'fa-store'}"></i>
+                    ${branchNames[k] || k} (${(counts[k] || 0).toLocaleString()})
+                </button>
+            `).join('');
+        }
+
+        function setBranchFilter(branch) {
+            selectedBranch = branch;
+            const branchNames = { 'ALL': 'รวมทุกสาขา', 'CNX': 'สาขาเชียงใหม่ (CNX)', 'HQ': 'สำนักงานใหญ่ (HQ)', 'BKK': 'สาขากรุงเทพ (BKK)' };
+            document.getElementById('footerBranch').innerText = branchNames[branch] || branch;
+            currentPage = 1;
+            renderBranchTabs();
+            populateDropdowns();
+            applyFilters();
+        }
+
+        function populateDropdowns() {
+            const baseList = selectedBranch === 'ALL' ? stockList : stockList.filter(i => i.branch === selectedBranch);
+            const groups = [...new Set(baseList.map(i => i.group))].filter(Boolean).sort();
+            const gSel = document.getElementById('groupFilter');
+            const curG = gSel.value;
+            gSel.innerHTML = `<option value="">ทุกกลุ่มสินค้า (${groups.length})</option>` +
+                groups.map(g => `<option value="${g}">${g}</option>`).join('');
+            gSel.value = groups.includes(curG) ? curG : '';
+
+            const scopes = [...new Set(baseList.map(i => i.scope))].filter(Boolean).sort();
+            const sSel = document.getElementById('scopeFilter');
+            const curS = sSel.value;
+            sSel.innerHTML = `<option value="">ทุกขอบเขต (${scopes.length})</option>` +
+                scopes.map(s => `<option value="${s}">${s}</option>`).join('');
+            sSel.value = scopes.includes(curS) ? curS : '';
+        }
+
+        function closeSearchDropdown() {
+            document.querySelectorAll('.search-dropdown').forEach(dd => dd.classList.remove('open'));
+        }
+
+        function renderSearchDropdown(inputId = 'searchInput', dropdownId = 'searchDropdown') {
+            const input = document.getElementById(inputId);
+            const dd = document.getElementById(dropdownId);
+            if (!input || !dd) return;
+
+            const q = input.value.toLowerCase().trim();
+            if (!q) {
+                dd.classList.remove('open');
+                dd.innerHTML = '';
+                return;
+            }
+
+            const matches = stockList.filter(item => {
+                if (selectedBranch !== 'ALL' && item.branch !== selectedBranch) return false;
+                return (
+                    item.code.toLowerCase().includes(q) ||
+                    item.name.toLowerCase().includes(q) ||
+                    item.barcode.toLowerCase().includes(q) ||
+                    item.ref1.toLowerCase().includes(q) ||
+                    item.ref2.toLowerCase().includes(q)
+                );
+            });
+
+            if (matches.length === 0) {
+                dd.innerHTML = '<div style="padding:12px; font-size:12px; color:#94a3b8; text-align:center;">ไม่พบสินค้าที่มีตัวอักษรนี้</div>';
+                dd.classList.add('open');
+                return;
+            }
+
+            const maxPreview = 30;
+            const visibleItems = matches.slice(0, maxPreview);
+            const headerNote = matches.length > maxPreview
+                ? `แสดง ${maxPreview} จาก ${matches.length.toLocaleString()} รายการ (คลิกเพื่อกรอกยอด)`
+                : `พบ ${matches.length.toLocaleString()} รายการ (คลิกเพื่อกรอกยอด)`;
+
+            dd.innerHTML =
+                `<div class="search-dropdown-header"><span>${escapeHtml(headerNote)}</span><span>คลิกเพื่อเปิดหน้าต่าง</span></div>` +
+                visibleItems.map(item => {
+                    const pickCode = item.code && item.code !== '-' ? item.code : (item.barcode || item.rowId);
+                    return `
+                        <div class="search-dropdown-item" data-pick-code="${escapeHtml(pickCode)}" onclick="selectItemFromSearchDropdown(this.dataset.pickCode)">
+                            <div class="search-item-main">
+                                <div class="search-item-title">${escapeHtml(item.name)}</div>
+                                <div class="search-item-sub">
+                                    <span>รหัส: <strong>${escapeHtml(item.code)}</strong></span>
+                                    ${item.barcode ? `<span>บาร์โค้ด: ${escapeHtml(item.barcode)}</span>` : ''}
+                                    <span>สาขา: ${escapeHtml(item.branch)}</span>
+                                </div>
+                            </div>
+                            <div class="search-item-right">
+                                <div>ระบบ ${escapeHtml(item.sysQty)} ${escapeHtml(item.unit)}</div>
+                                <div style="font-size:10px; color:#10b981;">+ กรอกยอด</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            dd.classList.add('open');
+        }
+
+        function selectItemFromSearchDropdown(code) {
+            closeSearchDropdown();
+            if (!code) return;
+            openScanModalForCode(code);
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrappers = [
+                document.getElementById('searchBoxWrapper'),
+                document.getElementById('manualSearchBoxWrapper')
+            ];
+            if (!wrappers.some(w => w && w.contains(e.target))) {
+                closeSearchDropdown();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSearchDropdown();
+            }
+        });
+
+        async function startCamera() {
+            if (!ensureProfileBeforeAction()) return;
+
+            try {
+                if (!html5QrCode) {
+                    html5QrCode = new Html5Qrcode("reader", {
+                        formatsToSupport: [
+                            Html5QrcodeSupportedFormats.EAN_13,
+                            Html5QrcodeSupportedFormats.EAN_8,
+                            Html5QrcodeSupportedFormats.CODE_128,
+                            Html5QrcodeSupportedFormats.CODE_39,
+                            Html5QrcodeSupportedFormats.UPC_A,
+                            Html5QrcodeSupportedFormats.UPC_E,
+                            Html5QrcodeSupportedFormats.ITF,
+                            Html5QrcodeSupportedFormats.QR_CODE
+                        ],
+                        verbose: false
+                    });
+                }
+
+                const devices = await Html5Qrcode.getCameras();
+                if (!devices || devices.length === 0) {
+                    alert('ไม่พบกล้องในอุปกรณ์นี้ กรุณาตรวจสอบสิทธิ์การเข้าถึงกล้อง');
+                    return;
+                }
+
+                const camSelect = document.getElementById('cameraSelect');
+                camSelect.innerHTML = devices.map((d, idx) => `<option value="${d.id}">${d.label || 'กล้องตัวที่ ' + (idx + 1)}</option>`).join('');
+                const backCam = devices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('rear') || d.label.toLowerCase().includes('หลัง'));
+                if (backCam) camSelect.value = backCam.id;
+
+                camSelect.style.display = 'block';
+                document.getElementById('stopCamBtn').style.display = 'inline-flex';
+                document.getElementById('cameraPlaceholder').style.display = 'none';
+
+                await runScannerWithId(camSelect.value);
+            } catch (err) {
+                alert('ไม่สามารถเปิดกล้องได้: ' + err);
+            }
+        }
+
+        async function runScannerWithId(cameraId) {
+            if (isCameraRunning && html5QrCode) {
+                await html5QrCode.stop();
+                isCameraRunning = false;
+            }
+            await html5QrCode.start(
+                cameraId,
+                {
+                    fps: 12,
+                    qrbox: (viewWidth, viewHeight) => {
+                        return { width: Math.min(320, viewWidth * 0.85), height: Math.min(150, viewHeight * 0.55) };
+                    },
+                    experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+                },
+                (decodedText) => {
+                    if (isModalOpen) return;
+                    const code = decodedText.trim();
+                    if (code) {
+                        openScanModalForCode(code);
+                    }
+                },
+                () => {}
+            );
+            isCameraRunning = true;
+        }
+
+        function findItemByCode(code) {
+            const q = code.toLowerCase();
+            const branchPool = selectedBranch === 'ALL' ? stockList : stockList.filter(i => i.branch === selectedBranch);
+            const matcher = i =>
+                i.rowId.toLowerCase() === q ||
+                i.barcode.toLowerCase() === q ||
+                i.code.toLowerCase() === q ||
+                i.ref1.toLowerCase() === q ||
+                i.ref2.toLowerCase() === q;
+            return branchPool.find(matcher) || stockList.find(matcher);
+        }
+
+        function openScanModalForCode(scanned) {
+            if (!ensureProfileBeforeAction()) return;
+
+            let item = findItemByCode(scanned);
+
+            if (!item) {
+                const extraId = 'EXTRA_' + scanned;
+                item = stockList.find(i => i.rowId === extraId);
+                if (!item) {
+                    item = {
+                        rowId: extraId,
+                        branch: selectedBranch === 'ALL' ? 'CNX' : selectedBranch,
+                        code: scanned,
+                        barcode: scanned,
+                        ref1: '', ref2: '',
+                        name: '⚠️ สินค้าไม่พบในฐานข้อมูลหลัก',
+                        brand: '-', group: 'นอกระบบ', unit: 'ชิ้น',
+                        sysQty: 0, scope: 'นอกระบบ', size: '', color: '', shelf: '-'
+                    };
+                    stockList.unshift(item);
+                }
+            }
+
+            modalTargetItem = item;
+            modalRawCode = scanned;
+            isModalOpen = true;
+
+            const prevQty = auditRecords[item.rowId] ? (Number(auditRecords[item.rowId].qty) || 0) : 0;
+
+            document.getElementById('modalCodeText').innerText = `รหัสสินค้า: ${item.code}` + (item.barcode && item.barcode !== item.code ? ` | บาร์โค้ด: ${item.barcode}` : '');
+            document.getElementById('modalBranchText').innerText = item.branch;
+            document.getElementById('modalProdName').innerText = item.name;
+
+            const tags = [
+                item.group ? `กลุ่ม: ${item.group}` : '',
+                item.scope ? `ขอบเขต: ${item.scope}` : '',
+                item.size ? `ขนาด: ${item.size}` : '',
+                item.color ? `สี: ${item.color}` : ''
+            ].filter(Boolean);
+            document.getElementById('modalTags').innerHTML = tags.map(t => `<span>${t}</span>`).join('');
+
+            document.getElementById('modalSysQty').innerText = `${item.sysQty} ${item.unit}`;
+            document.getElementById('modalPrevQty').innerText = `${prevQty} ${item.unit}`;
+
+            const qtyInput = document.getElementById('modalAddQtyInput');
+            qtyInput.value = 1;
+            updateModalPreview();
+
+            document.getElementById('scanQtyModal').classList.add('open');
+            playBeep(item.rowId.startsWith('EXTRA_') ? 'error' : 'detect');
+
+            setTimeout(() => {
+                qtyInput.focus();
+                qtyInput.select();
+            }, 80);
+        }
+
+        function updateModalPreview() {
+            if (!modalTargetItem) return;
+            const prevQty = auditRecords[modalTargetItem.rowId] ? (Number(auditRecords[modalTargetItem.rowId].qty) || 0) : 0;
+            const addVal = Math.max(0, parseInt(document.getElementById('modalAddQtyInput').value, 10) || 0);
+            const newTotal = prevQty + addVal;
+            document.getElementById('modalNewTotalPreview').innerText = `ยอดรวมหลังบันทึก: ${prevQty} + ${addVal} = ${newTotal} ${modalTargetItem.unit}`;
+        }
+
+        function stepModalQty(delta) {
+            const input = document.getElementById('modalAddQtyInput');
+            const cur = parseInt(input.value, 10) || 0;
+            input.value = Math.max(1, cur + delta);
+            updateModalPreview();
+        }
+
+        function setModalAddQty(val) {
+            document.getElementById('modalAddQtyInput').value = val;
+            updateModalPreview();
+        }
+
+        function addToModalQty(val) {
+            const input = document.getElementById('modalAddQtyInput');
+            const cur = parseInt(input.value, 10) || 0;
+            input.value = cur + val;
+            updateModalPreview();
+        }
+
+        function closeScanModal() {
+            document.getElementById('scanQtyModal').classList.remove('open');
+            modalTargetItem = null;
+            modalRawCode = '';
+            setTimeout(() => {
+                isModalOpen = false;
+            }, 400);
+        }
+
+        async function submitScanModal() {
+            if (!modalTargetItem) return;
+            const addQty = parseInt(document.getElementById('modalAddQtyInput').value, 10);
+            if (!addQty || addQty <= 0) {
+                alert('กรุณาระบุจำนวนมากกว่า 0');
+                return;
+            }
+            const targetId = modalTargetItem.rowId;
+            const rawCode = modalRawCode;
+            closeScanModal();
+            await processCount(targetId, addQty, rawCode);
+        }
+
+        async function switchCamera() {
+            const camId = document.getElementById('cameraSelect').value;
+            if (camId) await runScannerWithId(camId);
+        }
+
+        async function stopCamera() {
+            if (html5QrCode && isCameraRunning) {
+                await html5QrCode.stop();
+                isCameraRunning = false;
+            }
+            document.getElementById('cameraPlaceholder').style.display = 'flex';
+            document.getElementById('cameraSelect').style.display = 'none';
+            document.getElementById('stopCamBtn').style.display = 'none';
+        }
+
+        function handleManualAdd() {
+            if (!ensureProfileBeforeAction()) return;
+            const input = document.getElementById('manualCodeInput');
+            const code = input.value.trim();
+            if (!code) return;
+            closeSearchDropdown();
+            input.value = '';
+            openScanModalForCode(code);
+        }
+
+        function getCurrentMetaPayload() {
+            const team = document.getElementById('teamCodeInput').value.trim();
+            const staff = document.getElementById('staffNameInput').value.trim();
+            const observer = document.getElementById('observerNameInput').value.trim();
+            const auditDate = document.getElementById('auditDateInput').value.trim();
+            return {
+                team: team,
+                staffOnly: staff,
+                staff: (team ? `[${team}] ` : '') + staff,
+                observer: observer,
+                auditDate: auditDate
+            };
+        }
+
+        async function pushRecordToCloud(rowId, recordData) {
+            try {
+                if (recordData === null) {
+                    await fetch(`${FIREBASE_URL}/audit_records/${encodeURIComponent(rowId)}.json`, { method: 'DELETE' });
+                } else {
+                    await fetch(`${FIREBASE_URL}/audit_records/${encodeURIComponent(rowId)}.json`, {
+                        method: 'PUT',
+                        body: JSON.stringify(recordData)
+                    });
+                }
+            } catch (e) {
+                console.warn('Realtime sync error:', e);
+            }
+        }
+
+        async function processCount(rowId, delta, rawCode = '') {
+            if (!ensureProfileBeforeAction()) return;
+            const item = stockList.find(i => i.rowId === rowId);
+            if (!item) return;
+
+            try {
+                const res = await fetch(`${FIREBASE_URL}/audit_records/${encodeURIComponent(rowId)}.json`);
+                const latest = await res.json();
+                if (latest) auditRecords[rowId] = latest;
+            } catch (e) {}
+
+            const prev = auditRecords[rowId] || { qty: 0, note: '' };
+            const newQty = Math.max(0, (Number(prev.qty) || 0) + delta);
+            const meta = getCurrentMetaPayload();
+
+            if (newQty === 0 && !prev.note && !rowId.startsWith('EXTRA_')) {
+                delete auditRecords[rowId];
+                await pushRecordToCloud(rowId, null);
+            } else {
+                const newRec = {
+                    qty: newQty,
+                    note: prev.note || '',
+                    rawCode: rawCode || item.code,
+                    branch: item.branch,
+                    team: meta.team,
+                    staffOnly: meta.staffOnly,
+                    staff: meta.staff,
+                    observer: meta.observer,
+                    auditDate: meta.auditDate,
+                    time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                };
+                auditRecords[rowId] = newRec;
+                await pushRecordToCloud(rowId, newRec);
+            }
+
+            lastActiveRowId = rowId;
+            updateLastScanCard(item, auditRecords[rowId]);
+
+            if (delta > 0) {
+                const isUnknown = rowId.startsWith('EXTRA_');
+                const diff = newQty - item.sysQty;
+                playBeep(isUnknown ? 'error' : (diff === 0 ? 'ok' : 'warn'));
+            }
+
+            applyFilters();
+        }
+
+        async function setDirectCount(rowId, rawVal) {
+            if (!ensureProfileBeforeAction()) {
+                renderTable();
+                return;
+            }
+            const item = stockList.find(i => i.rowId === rowId);
+            if (!item) return;
+
+            const parsed = parseInt(String(rawVal).trim(), 10);
+            if (isNaN(parsed) || parsed < 0) {
+                renderTable();
+                return;
+            }
+
+            const prev = auditRecords[rowId] || { qty: 0, note: '' };
+            const meta = getCurrentMetaPayload();
+
+            if (parsed === 0 && !prev.note && !rowId.startsWith('EXTRA_')) {
+                delete auditRecords[rowId];
+                await pushRecordToCloud(rowId, null);
+            } else {
+                const newRec = {
+                    qty: parsed,
+                    note: prev.note || '',
+                    rawCode: item.code,
+                    branch: item.branch,
+                    team: meta.team,
+                    staffOnly: meta.staffOnly,
+                    staff: meta.staff,
+                    observer: meta.observer,
+                    auditDate: meta.auditDate,
+                    time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                };
+                auditRecords[rowId] = newRec;
+                await pushRecordToCloud(rowId, newRec);
+            }
+
+            lastActiveRowId = rowId;
+            updateLastScanCard(item, auditRecords[rowId]);
+            playBeep(parsed === item.sysQty ? 'ok' : 'warn');
+            applyFilters();
+        }
+
+        async function setExactMatch(rowId) {
+            if (!ensureProfileBeforeAction()) return;
+            const item = stockList.find(i => i.rowId === rowId);
+            if (!item) return;
+            const prev = auditRecords[rowId] || { qty: 0, note: '' };
+            const meta = getCurrentMetaPayload();
+
+            const newRec = {
+                qty: item.sysQty,
+                note: prev.note || '',
+                rawCode: item.code,
+                branch: item.branch,
+                team: meta.team,
+                staffOnly: meta.staffOnly,
+                staff: meta.staff,
+                observer: meta.observer,
+                auditDate: meta.auditDate,
+                time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            };
+            auditRecords[rowId] = newRec;
+            lastActiveRowId = rowId;
+            await pushRecordToCloud(rowId, newRec);
+
+            updateLastScanCard(item, newRec);
+            playBeep('ok');
+            applyFilters();
+        }
+
+        async function saveRowNote(rowId, noteText) {
+            if (!ensureProfileBeforeAction()) return;
+            const item = stockList.find(i => i.rowId === rowId);
+            if (!item) return;
+            const prev = auditRecords[rowId] || { qty: 0, note: '' };
+            const meta = getCurrentMetaPayload();
+
+            const newRec = {
+                ...prev,
+                note: noteText,
+                rawCode: item.code,
+                branch: item.branch,
+                team: meta.team,
+                staffOnly: meta.staffOnly,
+                staff: meta.staff,
+                observer: meta.observer,
+                auditDate: meta.auditDate,
+                time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            };
+            auditRecords[rowId] = newRec;
+            await pushRecordToCloud(rowId, newRec);
+        }
+
+        function updateLastScanCard(item, rec) {
+            const actualQty = rec ? (Number(rec.qty) || 0) : 0;
+            const diff = actualQty - item.sysQty;
+            const isUnknown = item.rowId.startsWith('EXTRA_');
+            const box = document.getElementById('lastScanBox');
+            box.className = 'last-scan-box ' + (isUnknown ? 'active-error' : (diff === 0 ? 'active-match' : 'active-warn'));
+
+            document.getElementById('scanCodeLabel').innerText = `รหัสสินค้า: ${item.code}`;
+            document.getElementById('scanProdName').innerText = item.name;
+            document.getElementById('scanMetaInfo').style.display = 'flex';
+            document.getElementById('scanBranchTag').innerText = `สาขา: ${item.branch}`;
+            document.getElementById('scanBarcodeTag').innerText = `บาร์โค้ด: ${item.barcode || '-'}`;
+            document.getElementById('scanGroup').innerText = `กลุ่ม: ${item.group}`;
+            document.getElementById('scanScope').innerText = `ขอบเขต: ${item.scope}`;
+            document.getElementById('scanWhoTag').innerText = rec ? `นับล่าสุดโดย: ${rec.staff}${rec.observer ? ' | สังเกต: ' + rec.observer : ''} (${rec.time})` : 'นับล่าสุดโดย: -';
+
+            document.getElementById('scanSysQty').innerText = item.sysQty;
+            document.getElementById('scanActualQty').innerText = actualQty;
+            document.getElementById('scanDiffQty').innerText = (diff > 0 ? '+' : '') + diff;
+            document.getElementById('scanDiffQty').style.color = diff === 0 ? '#10b981' : (diff < 0 ? '#ef4444' : '#f59e0b');
+        }
+
+        function setStatusFilter(st) {
+            document.getElementById('statusFilter').value = st;
+            currentPage = 1;
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const grp = document.getElementById('groupFilter').value;
+            const scp = document.getElementById('scopeFilter').value;
+            const st = document.getElementById('statusFilter').value;
+            const sortOrder = document.getElementById('sysQtySort').value;
+
+            const matchedRows = [];
+            stockList.forEach((item, originalIndex) => {
+                if (selectedBranch !== 'ALL' && item.branch !== selectedBranch) return;
+
+                const rec = auditRecords[item.rowId];
+                const actual = rec ? (Number(rec.qty) || 0) : 0;
+                const isAudited = rec !== undefined;
+                const diff = actual - item.sysQty;
+
+                const matchQ = !q ||
+                    item.code.toLowerCase().includes(q) ||
+                    item.name.toLowerCase().includes(q) ||
+                    item.barcode.toLowerCase().includes(q) ||
+                    item.ref1.toLowerCase().includes(q) ||
+                    item.ref2.toLowerCase().includes(q);
+                const matchGrp = !grp || item.group === grp;
+                const matchScp = !scp || item.scope === scp;
+
+                let matchSt = true;
+                if (st === 'AUDITED') matchSt = isAudited;
+                else if (st === 'UNAUDITED') matchSt = !isAudited;
+                else if (st === 'MATCH') matchSt = isAudited && diff === 0;
+                else if (st === 'SHORT') matchSt = isAudited && diff < 0;
+                else if (st === 'OVER') matchSt = isAudited && diff > 0;
+                else if (st === 'DIFF') matchSt = isAudited && diff !== 0;
+
+                if (matchQ && matchGrp && matchScp && matchSt) {
+                    matchedRows.push({ item, originalIndex });
+                }
+            });
+
+            if (sortOrder === 'ASC') {
+                matchedRows.sort((a, b) => (Number(a.item.sysQty) || 0) - (Number(b.item.sysQty) || 0) || (a.originalIndex - b.originalIndex));
+            } else if (sortOrder === 'DESC') {
+                matchedRows.sort((a, b) => (Number(b.item.sysQty) || 0) - (Number(a.item.sysQty) || 0) || (a.originalIndex - b.originalIndex));
+            }
+
+            filteredList = matchedRows.map(entry => entry.item);
+
+            updateKPIs();
+            renderTable();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('manualCodeInput').value = '';
+            document.getElementById('groupFilter').value = '';
+            document.getElementById('scopeFilter').value = '';
+            document.getElementById('statusFilter').value = 'ALL';
+            document.getElementById('sysQtySort').value = 'DEFAULT';
+            closeSearchDropdown();
+            currentPage = 1;
+            applyFilters();
+        }
+
+        function updateKPIs() {
+            const branchItems = selectedBranch === 'ALL' ? stockList : stockList.filter(i => i.branch === selectedBranch);
+            const totalSku = branchItems.length;
+            let auditedCount = 0, matchedCount = 0, shortCount = 0, overCount = 0;
+            let sumSys = 0, sumActual = 0;
+            let unauditedPieces = 0, matchedPieces = 0, shortPieces = 0, overPieces = 0;
+
+            branchItems.forEach(item => {
+                sumSys += item.sysQty;
+                const rec = auditRecords[item.rowId];
+                if (rec) {
+                    const qty = Number(rec.qty) || 0;
+                    auditedCount++;
+                    sumActual += qty;
+                    const diff = qty - item.sysQty;
+                    if (diff === 0) {
+                        matchedCount++;
+                        matchedPieces += qty;
+                    } else if (diff < 0) {
+                        shortCount++;
+                        shortPieces += Math.abs(diff);
+                    } else {
+                        overCount++;
+                        overPieces += diff;
+                    }
+                } else {
+                    unauditedPieces += item.sysQty;
+                }
+            });
+
+            document.getElementById('kpiTotalSku').innerText = totalSku.toLocaleString();
+            document.getElementById('kpiTotalPieces').innerText = `รวมระบบ ${sumSys.toLocaleString()} ชิ้น`;
+
+            document.getElementById('kpiUnauditedSku').innerText = (totalSku - auditedCount).toLocaleString();
+            document.getElementById('kpiUnauditedPieces').innerText = `ยอดระบบ ${unauditedPieces.toLocaleString()} ชิ้น`;
+
+            document.getElementById('kpiMatchedSku').innerText = matchedCount.toLocaleString();
+            document.getElementById('kpiMatchedPieces').innerText = `นับได้ ${matchedPieces.toLocaleString()} ชิ้น`;
+
+            document.getElementById('kpiShortSku').innerText = shortCount.toLocaleString();
+            document.getElementById('kpiShortPieces').innerText = `ขาดรวม ${shortPieces.toLocaleString()} ชิ้น`;
+
+            document.getElementById('kpiOverSku').innerText = overCount.toLocaleString();
+            document.getElementById('kpiOverPieces').innerText = `เกินรวม +${overPieces.toLocaleString()} ชิ้น`;
+
+            document.getElementById('footerSysUnits').innerText = sumSys.toLocaleString();
+            document.getElementById('footerActualUnits').innerText = sumActual.toLocaleString();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const rowsPerPage = parseInt(document.getElementById('rowsPerPage').value) || 20;
+            const start = (currentPage - 1) * rowsPerPage;
+            const pageData = filteredList.slice(start, start + rowsPerPage);
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 24px; color: #94a3b8;">ไม่พบรายการสินค้า</td></tr>';
+            } else {
+                tbody.innerHTML = pageData.map(item => {
+                    const rec = auditRecords[item.rowId];
+                    const actual = rec ? (Number(rec.qty) || 0) : 0;
+                    const diff = actual - item.sysQty;
+
+                    let badgeHtml = '<span class="badge badge-wait">ยังไม่นับ</span>';
+                    if (rec) {
+                        if (diff === 0) badgeHtml = '<span class="badge badge-ok">ตรงตามระบบ</span>';
+                        else if (diff < 0) badgeHtml = `<span class="badge badge-short">ขาด ${Math.abs(diff)}</span>`;
+                        else badgeHtml = `<span class="badge badge-diff">เกิน +${diff}</span>`;
+                    }
+
+                    const subDetails = [
+                        item.size ? `ขนาด: ${item.size}` : '',
+                        item.color ? `สี: ${item.color}` : '',
+                        item.shelf !== '-' ? `ช่วงไซส์: ${item.shelf}` : ''
+                    ].filter(Boolean).join(' | ');
+
+                    return `
+                        <tr>
+                            <td><span class="badge-branch">${item.branch}</span></td>
+                            <td>
+                                <div style="font-weight:700; color:#0284c7;">${item.code}</div>
+                                ${item.barcode ? `<div style="font-size:10px; color:#64748b;"><i class="fa-solid fa-barcode"></i> ${item.barcode}</div>` : ''}
+                            </td>
+                            <td>
+                                <div style="font-weight:600;">${item.name}</div>
+                                <div style="font-size:10px; color:#94a3b8;">${subDetails || '-'}</div>
+                            </td>
+                            <td>
+                                <div>${item.group}</div>
+                                <div style="font-size:10px; color:#0ea5e9;">${item.scope}</div>
+                            </td>
+                            <td style="text-align:right; font-weight:700;">${item.sysQty} ${item.unit}</td>
+                            <td style="text-align:center;">
+                                <div style="display:inline-flex; align-items:center; gap:5px;">
+                                    <button class="qty-btn" onclick="processCount('${item.rowId}', -1)">-</button>
+                                    <input type="number" class="qty-direct-input" min="0" inputmode="numeric"
+                                        style="color:${rec ? '#10b981' : '#94a3b8'};"
+                                        value="${actual}"
+                                        onchange="setDirectCount('${item.rowId}', this.value)"
+                                        onkeypress="if(event.key==='Enter') this.blur()">
+                                    <button class="qty-btn" onclick="processCount('${item.rowId}', 1)">+</button>
+                                    <button class="btn-match-row" onclick="setExactMatch('${item.rowId}')">✓ ตรง</button>
+                                </div>
+                            </td>
+                            <td style="text-align:right; font-weight:700; color:${!rec ? '#94a3b8' : (diff===0 ? '#10b981' : '#ef4444')};">
+                                ${rec ? (diff > 0 ? '+' + diff : diff) : '-'}
+                            </td>
+                            <td>
+                                ${badgeHtml}
+                                ${rec && rec.staff ? `<div style="font-size:10px; color:#64748b; margin-top:2px;">${rec.staff}</div>` : ''}
+                                ${rec && rec.observer ? `<div style="font-size:9px; color:#94a3b8;">สังเกต: ${rec.observer}</div>` : ''}
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" style="padding: 4px 8px; font-size: 11px; min-width: 120px;"
+                                    placeholder="หมายเหตุ..." value="${rec ? (rec.note || '') : ''}"
+                                    onchange="saveRowNote('${item.rowId}', this.value)">
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const total = filteredList.length;
+            const totalPages = Math.ceil(total / rowsPerPage) || 1;
+            document.getElementById('tableInfo').innerText = `แสดง ${total === 0 ? 0 : start + 1} ถึง ${Math.min(start + rowsPerPage, total)} จากทั้งหมด ${total.toLocaleString()} รายการ`;
+
+            const pagContainer = document.getElementById('paginationBtns');
+            pagContainer.innerHTML = '';
+
+            const addBtn = (label, page, active = false) => {
+                const btn = document.createElement('div');
+                btn.className = 'page-btn' + (active ? ' active' : '');
+                btn.innerHTML = label;
+                btn.onclick = () => { currentPage = page; renderTable(); };
+                pagContainer.appendChild(btn);
+            };
+
+            if (currentPage > 1) addBtn('<i class="fa-solid fa-chevron-left"></i>', currentPage - 1);
+            let sPage = Math.max(1, currentPage - 2);
+            let ePage = Math.min(totalPages, sPage + 4);
+            for (let i = sPage; i <= ePage; i++) addBtn(i, i, i === currentPage);
+            if (currentPage < totalPages) addBtn('<i class="fa-solid fa-chevron-right"></i>', currentPage + 1);
+        }
+
+        function exportAuditCSV() {
+            const defaultTeam = document.getElementById('teamCodeInput').value.trim() || '-';
+            const defaultObserver = document.getElementById('observerNameInput').value.trim() || '-';
+            const defaultDate = document.getElementById('auditDateInput').value || '-';
+
+            const headers = ['วันที่ตรวจนับ', 'สาขา', 'รหัสทีม', 'ผู้ตรวจนับล่าสุด', 'ผู้สังเกต', 'รหัสสินค้า', 'ชื่อบาร์โค้ด', 'ชื่อสินค้า', 'กลุ่ม', 'ขอบเขต', 'ยอดในระบบ', 'นับได้จริงรวม', 'ผลต่าง', 'สถานะ', 'หมายเหตุ', 'เวลา'];
+            const rows = [headers];
+
+            filteredList.forEach(item => {
+                const rec = auditRecords[item.rowId];
+                const actual = rec ? (Number(rec.qty) || 0) : 0;
+                const diff = actual - item.sysQty;
+                const status = !rec ? 'ยังไม่นับ' : (diff === 0 ? 'ตรงตามระบบ' : (diff < 0 ? 'ขาด' : 'เกิน'));
+
+                const rowDate = rec && rec.auditDate ? rec.auditDate : defaultDate;
+                const rowTeam = rec ? (rec.team || defaultTeam) : '-';
+                const rowStaff = rec ? (rec.staffOnly || rec.staff || '-') : '-';
+                const rowObserver = rec ? (rec.observer || defaultObserver) : '-';
+
+                rows.push([
+                    `"${rowDate}"`, `"${item.branch}"`, `"${rowTeam}"`,
+                    `"${rowStaff}"`, `"${rowObserver}"`,
+                    `"${item.code}"`, `"${item.barcode}"`,
+                    `"${item.name.replace(/"/g, '""')}"`,
+                    `"${item.group}"`, `"${item.scope}"`,
+                    item.sysQty, actual, diff,
+                    `"${status}"`,
+                    `"${rec ? (rec.note || '').replace(/"/g, '""') : ''}"`,
+                    `"${rec ? rec.time : '-'}"`
+                ]);
+            });
+
+            const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Bikezone_Stock_Audit_${selectedBranch}_${defaultDate}.csv`;
+            link.click();
+        }
+
+        async function resetAllCounts() {
+            if (confirm('ยืนยันการล้างยอดตรวจนับทั้งหมด (รวมถึงยอดที่ซิงค์ร่วมกับทีมงานทุกคน) ใช่หรือไม่?')) {
+                auditRecords = {};
+                await fetch(`${FIREBASE_URL}/audit_records.json`, { method: 'DELETE' });
+                document.getElementById('lastScanBox').className = 'last-scan-box';
+                document.getElementById('scanCodeLabel').innerText = 'พร้อมตรวจนับสต๊อก...';
+                document.getElementById('scanProdName').innerText = 'ส่องบาร์โค้ดหรือพิมพ์รหัสเพื่อกรอกจำนวนสินค้า';
+                document.getElementById('scanMetaInfo').style.display = 'none';
+                document.getElementById('scanSysQty').innerText = '0';
+                document.getElementById('scanActualQty').innerText = '0';
+                document.getElementById('scanDiffQty').innerText = '0';
+                applyFilters();
+            }
+        }
+
+        loadStockData();
+        connectRealtimeStream();
+    </script>
+</body>
+</html>
