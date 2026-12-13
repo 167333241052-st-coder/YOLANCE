@@ -153,8 +153,8 @@
         .qty-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border-color); background: #ffffff; cursor: pointer; font-weight: 700; color: var(--text-primary); }
         .qty-btn:hover { background: var(--accent-cyan); color: #ffffff; border-color: var(--accent-cyan); }
         .qty-direct-input {
-            width: 54px; height: 28px; text-align: center; font-weight: 800; font-size: 13px;
-            border: 1px solid var(--border-color); border-radius: 6px; background: #f8fafc;
+            width: 82px; height: 28px; text-align: center; font-weight: 800; font-size: 12.5px;
+            border: 1px solid var(--border-color); border-radius: 6px; background: #f8fafc; padding: 0 4px;
         }
         .qty-direct-input:focus { border-color: var(--accent-cyan); background: #ffffff; outline: none; }
         .btn-match-row { padding: 4px 8px; border-radius: 6px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -199,9 +199,9 @@
         }
         .modal-step-btn:active { transform: scale(0.95); }
         .modal-qty-input {
-            width: 120px; height: 52px; text-align: center; font-size: 28px; font-weight: 800;
+            width: 156px; height: 52px; text-align: center; font-size: 24px; font-weight: 800;
             border: 2px solid var(--accent-green); border-radius: 10px; background: #ffffff; color: #065f46;
-            outline: none;
+            outline: none; padding: 0 6px;
         }
         .quick-add-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
         .quick-chip {
@@ -541,10 +541,10 @@
                 </div>
 
                 <div class="modal-qty-section">
-                    <div style="font-size:13px; font-weight:800; color:#065f46;">ระบุจำนวนที่นับเพิ่มครั้งนี้ (+)</div>
+                    <div style="font-size:13px; font-weight:800; color:#065f46;">ระบุจำนวนที่นับเพิ่มครั้งนี้ (+) (ทศนิยมไม่เกิน 5 ตำแหน่ง)</div>
                     <div class="modal-qty-controls">
                         <button type="button" class="modal-step-btn" onclick="stepModalQty(-1)">-</button>
-                        <input type="number" id="modalAddQtyInput" class="modal-qty-input" value="1" min="1" inputmode="numeric"
+                        <input type="number" id="modalAddQtyInput" class="modal-qty-input" value="1" min="0.00001" step="any" inputmode="decimal"
                             oninput="updateModalPreview()"
                             onkeypress="if(event.key==='Enter') submitScanModal()">
                         <button type="button" class="modal-step-btn" onclick="stepModalQty(1)">+</button>
@@ -585,6 +585,8 @@
         const SHEET_ID = '14zmQVjz1Cbt28dcA8EMiOZU7H5Mq8U6ztFV-zVvZcZI';
         const GID = '';
         const FIREBASE_URL = 'https://yolance-stock-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const DECIMALS = 5;
+        const DECIMAL_FACTOR = Math.pow(10, DECIMALS);
 
         let stockList = [];
         let filteredList = [];
@@ -608,6 +610,32 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function round5(num) {
+            const n = Number(num);
+            if (!Number.isFinite(n)) return 0;
+            const rounded = Math.round((n + Number.EPSILON) * DECIMAL_FACTOR) / DECIMAL_FACTOR;
+            return Object.is(rounded, -0) ? 0 : rounded;
+        }
+
+        function parseDecimal5(raw) {
+            if (raw === null || raw === undefined) return NaN;
+            const cleaned = String(raw).replace(/,/g, '').trim();
+            if (cleaned === '') return NaN;
+            const n = Number(cleaned);
+            if (!Number.isFinite(n)) return NaN;
+            return round5(n);
+        }
+
+        function formatQty(num, showPlus = false) {
+            const val = round5(num);
+            const str = val.toLocaleString('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: DECIMALS
+            });
+            if (showPlus && val > 0) return '+' + str;
+            return str;
+        }
+
         function getThaiDateISO() {
             const parts = new Intl.DateTimeFormat('en-CA', {
                 timeZone: 'Asia/Bangkok',
@@ -621,10 +649,12 @@
             return `${y}-${m}-${d}`;
         }
 
+        const todayISO = getThaiDateISO();
         document.getElementById('teamCodeInput').value = localStorage.getItem('bz_team') || '';
         document.getElementById('staffNameInput').value = localStorage.getItem('bz_staff') || '';
         document.getElementById('observerNameInput').value = localStorage.getItem('bz_observer') || '';
-        document.getElementById('auditDateInput').value = localStorage.getItem('bz_date') || getThaiDateISO();
+        document.getElementById('auditDateInput').value = todayISO;
+        localStorage.setItem('bz_date', todayISO);
         updateFooterStaff();
         validateMetaInputs();
 
@@ -665,10 +695,13 @@
         }
 
         function openSetupModal(isManualEdit = false) {
+            const currentDate = getThaiDateISO();
             document.getElementById('setupTeamInput').value = document.getElementById('teamCodeInput').value.trim();
             document.getElementById('setupStaffInput').value = document.getElementById('staffNameInput').value.trim();
             document.getElementById('setupObserverInput').value = document.getElementById('observerNameInput').value.trim();
-            document.getElementById('setupDateInput').value = document.getElementById('auditDateInput').value || getThaiDateISO();
+            document.getElementById('setupDateInput').value = currentDate;
+            document.getElementById('auditDateInput').value = currentDate;
+            localStorage.setItem('bz_date', currentDate);
             document.getElementById('setupErrorBox').style.display = isManualEdit ? 'none' : 'block';
             document.getElementById('setupProfileModal').classList.add('open');
         }
@@ -897,7 +930,7 @@
                 if (code === 'รหัสสินค้า' || code === 'text') return;
 
                 const rowId = `ROW_${i + 1}`;
-                const sysQty = parseFloat(String(r[idxSysQty] || '0').replace(/,/g, '')) || 0;
+                const sysQty = parseDecimal5(r[idxSysQty]) || 0;
                 const branch = String(r[idxBranch] || 'CNX').trim().toUpperCase();
 
                 parsed.push({
@@ -1021,7 +1054,7 @@
                                 </div>
                             </div>
                             <div class="search-item-right">
-                                <div>ระบบ ${escapeHtml(item.sysQty)} ${escapeHtml(item.unit)}</div>
+                                <div>ระบบ ${escapeHtml(formatQty(item.sysQty))} ${escapeHtml(item.unit)}</div>
                                 <div style="font-size:10px; color:#10b981;">+ กรอกยอด</div>
                             </div>
                         </div>
@@ -1159,7 +1192,7 @@
             modalRawCode = scanned;
             isModalOpen = true;
 
-            const prevQty = auditRecords[item.rowId] ? (Number(auditRecords[item.rowId].qty) || 0) : 0;
+            const prevQty = auditRecords[item.rowId] ? (parseDecimal5(auditRecords[item.rowId].qty) || 0) : 0;
 
             document.getElementById('modalCodeText').innerText = `รหัสสินค้า: ${item.code}` + (item.barcode && item.barcode !== item.code ? ` | บาร์โค้ด: ${item.barcode}` : '');
             document.getElementById('modalBranchText').innerText = item.branch;
@@ -1173,11 +1206,11 @@
             ].filter(Boolean);
             document.getElementById('modalTags').innerHTML = tags.map(t => `<span>${t}</span>`).join('');
 
-            document.getElementById('modalSysQty').innerText = `${item.sysQty} ${item.unit}`;
-            document.getElementById('modalPrevQty').innerText = `${prevQty} ${item.unit}`;
+            document.getElementById('modalSysQty').innerText = `${formatQty(item.sysQty)} ${item.unit}`;
+            document.getElementById('modalPrevQty').innerText = `${formatQty(prevQty)} ${item.unit}`;
 
             const qtyInput = document.getElementById('modalAddQtyInput');
-            qtyInput.value = 1;
+            qtyInput.value = '1';
             updateModalPreview();
 
             document.getElementById('scanQtyModal').classList.add('open');
@@ -1191,28 +1224,33 @@
 
         function updateModalPreview() {
             if (!modalTargetItem) return;
-            const prevQty = auditRecords[modalTargetItem.rowId] ? (Number(auditRecords[modalTargetItem.rowId].qty) || 0) : 0;
-            const addVal = Math.max(0, parseInt(document.getElementById('modalAddQtyInput').value, 10) || 0);
-            const newTotal = prevQty + addVal;
-            document.getElementById('modalNewTotalPreview').innerText = `ยอดรวมหลังบันทึก: ${prevQty} + ${addVal} = ${newTotal} ${modalTargetItem.unit}`;
+            const prevQty = auditRecords[modalTargetItem.rowId] ? (parseDecimal5(auditRecords[modalTargetItem.rowId].qty) || 0) : 0;
+            const rawVal = parseDecimal5(document.getElementById('modalAddQtyInput').value);
+            const addVal = Number.isFinite(rawVal) && rawVal > 0 ? rawVal : 0;
+            const newTotal = round5(prevQty + addVal);
+            document.getElementById('modalNewTotalPreview').innerText =
+                `ยอดรวมหลังบันทึก: ${formatQty(prevQty)} + ${formatQty(addVal)} = ${formatQty(newTotal)} ${modalTargetItem.unit}`;
         }
 
         function stepModalQty(delta) {
             const input = document.getElementById('modalAddQtyInput');
-            const cur = parseInt(input.value, 10) || 0;
-            input.value = Math.max(1, cur + delta);
+            const cur = parseDecimal5(input.value);
+            const base = Number.isFinite(cur) ? cur : 0;
+            const next = Math.max(0.00001, round5(base + delta));
+            input.value = String(next);
             updateModalPreview();
         }
 
         function setModalAddQty(val) {
-            document.getElementById('modalAddQtyInput').value = val;
+            document.getElementById('modalAddQtyInput').value = String(round5(val));
             updateModalPreview();
         }
 
         function addToModalQty(val) {
             const input = document.getElementById('modalAddQtyInput');
-            const cur = parseInt(input.value, 10) || 0;
-            input.value = cur + val;
+            const cur = parseDecimal5(input.value);
+            const base = Number.isFinite(cur) ? cur : 0;
+            input.value = String(round5(base + val));
             updateModalPreview();
         }
 
@@ -1227,9 +1265,9 @@
 
         async function submitScanModal() {
             if (!modalTargetItem) return;
-            const addQty = parseInt(document.getElementById('modalAddQtyInput').value, 10);
-            if (!addQty || addQty <= 0) {
-                alert('กรุณาระบุจำนวนมากกว่า 0');
+            const addQty = parseDecimal5(document.getElementById('modalAddQtyInput').value);
+            if (!Number.isFinite(addQty) || addQty <= 0) {
+                alert('กรุณาระบุจำนวนมากกว่า 0 (ทศนิยมไม่เกิน 5 ตำแหน่ง)');
                 return;
             }
             const targetId = modalTargetItem.rowId;
@@ -1304,7 +1342,9 @@
             } catch (e) {}
 
             const prev = auditRecords[rowId] || { qty: 0, note: '' };
-            const newQty = Math.max(0, (Number(prev.qty) || 0) + delta);
+            const prevQty = parseDecimal5(prev.qty) || 0;
+            const stepVal = parseDecimal5(delta) || 0;
+            const newQty = Math.max(0, round5(prevQty + stepVal));
             const meta = getCurrentMetaPayload();
 
             if (newQty === 0 && !prev.note && !rowId.startsWith('EXTRA_')) {
@@ -1330,9 +1370,9 @@
             lastActiveRowId = rowId;
             updateLastScanCard(item, auditRecords[rowId]);
 
-            if (delta > 0) {
+            if (stepVal > 0) {
                 const isUnknown = rowId.startsWith('EXTRA_');
-                const diff = newQty - item.sysQty;
+                const diff = round5(newQty - item.sysQty);
                 playBeep(isUnknown ? 'error' : (diff === 0 ? 'ok' : 'warn'));
             }
 
@@ -1347,8 +1387,8 @@
             const item = stockList.find(i => i.rowId === rowId);
             if (!item) return;
 
-            const parsed = parseInt(String(rawVal).trim(), 10);
-            if (isNaN(parsed) || parsed < 0) {
+            const parsed = parseDecimal5(rawVal);
+            if (!Number.isFinite(parsed) || parsed < 0) {
                 renderTable();
                 return;
             }
@@ -1390,7 +1430,7 @@
             const meta = getCurrentMetaPayload();
 
             const newRec = {
-                qty: item.sysQty,
+                qty: round5(item.sysQty),
                 note: prev.note || '',
                 rawCode: item.code,
                 branch: item.branch,
@@ -1434,8 +1474,8 @@
         }
 
         function updateLastScanCard(item, rec) {
-            const actualQty = rec ? (Number(rec.qty) || 0) : 0;
-            const diff = actualQty - item.sysQty;
+            const actualQty = rec ? (parseDecimal5(rec.qty) || 0) : 0;
+            const diff = round5(actualQty - item.sysQty);
             const isUnknown = item.rowId.startsWith('EXTRA_');
             const box = document.getElementById('lastScanBox');
             box.className = 'last-scan-box ' + (isUnknown ? 'active-error' : (diff === 0 ? 'active-match' : 'active-warn'));
@@ -1449,9 +1489,9 @@
             document.getElementById('scanScope').innerText = `ขอบเขต: ${item.scope}`;
             document.getElementById('scanWhoTag').innerText = rec ? `นับล่าสุดโดย: ${rec.staff}${rec.observer ? ' | สังเกต: ' + rec.observer : ''} (${rec.time})` : 'นับล่าสุดโดย: -';
 
-            document.getElementById('scanSysQty').innerText = item.sysQty;
-            document.getElementById('scanActualQty').innerText = actualQty;
-            document.getElementById('scanDiffQty').innerText = (diff > 0 ? '+' : '') + diff;
+            document.getElementById('scanSysQty').innerText = formatQty(item.sysQty);
+            document.getElementById('scanActualQty').innerText = formatQty(actualQty);
+            document.getElementById('scanDiffQty').innerText = formatQty(diff, true);
             document.getElementById('scanDiffQty').style.color = diff === 0 ? '#10b981' : (diff < 0 ? '#ef4444' : '#f59e0b');
         }
 
@@ -1473,9 +1513,9 @@
                 if (selectedBranch !== 'ALL' && item.branch !== selectedBranch) return;
 
                 const rec = auditRecords[item.rowId];
-                const actual = rec ? (Number(rec.qty) || 0) : 0;
+                const actual = rec ? (parseDecimal5(rec.qty) || 0) : 0;
                 const isAudited = rec !== undefined;
-                const diff = actual - item.sysQty;
+                const diff = round5(actual - item.sysQty);
 
                 const matchQ = !q ||
                     item.code.toLowerCase().includes(q) ||
@@ -1500,9 +1540,9 @@
             });
 
             if (sortOrder === 'ASC') {
-                matchedRows.sort((a, b) => (Number(a.item.sysQty) || 0) - (Number(b.item.sysQty) || 0) || (a.originalIndex - b.originalIndex));
+                matchedRows.sort((a, b) => (parseDecimal5(a.item.sysQty) - parseDecimal5(b.item.sysQty)) || (a.originalIndex - b.originalIndex));
             } else if (sortOrder === 'DESC') {
-                matchedRows.sort((a, b) => (Number(b.item.sysQty) || 0) - (Number(a.item.sysQty) || 0) || (a.originalIndex - b.originalIndex));
+                matchedRows.sort((a, b) => (parseDecimal5(b.item.sysQty) - parseDecimal5(a.item.sysQty)) || (a.originalIndex - b.originalIndex));
             }
 
             filteredList = matchedRows.map(entry => entry.item);
@@ -1531,45 +1571,45 @@
             let unauditedPieces = 0, matchedPieces = 0, shortPieces = 0, overPieces = 0;
 
             branchItems.forEach(item => {
-                sumSys += item.sysQty;
+                sumSys = round5(sumSys + item.sysQty);
                 const rec = auditRecords[item.rowId];
                 if (rec) {
-                    const qty = Number(rec.qty) || 0;
+                    const qty = parseDecimal5(rec.qty) || 0;
                     auditedCount++;
-                    sumActual += qty;
-                    const diff = qty - item.sysQty;
+                    sumActual = round5(sumActual + qty);
+                    const diff = round5(qty - item.sysQty);
                     if (diff === 0) {
                         matchedCount++;
-                        matchedPieces += qty;
+                        matchedPieces = round5(matchedPieces + qty);
                     } else if (diff < 0) {
                         shortCount++;
-                        shortPieces += Math.abs(diff);
+                        shortPieces = round5(shortPieces + Math.abs(diff));
                     } else {
                         overCount++;
-                        overPieces += diff;
+                        overPieces = round5(overPieces + diff);
                     }
                 } else {
-                    unauditedPieces += item.sysQty;
+                    unauditedPieces = round5(unauditedPieces + item.sysQty);
                 }
             });
 
             document.getElementById('kpiTotalSku').innerText = totalSku.toLocaleString();
-            document.getElementById('kpiTotalPieces').innerText = `รวมระบบ ${sumSys.toLocaleString()} ชิ้น`;
+            document.getElementById('kpiTotalPieces').innerText = `รวมระบบ ${formatQty(sumSys)} ชิ้น`;
 
             document.getElementById('kpiUnauditedSku').innerText = (totalSku - auditedCount).toLocaleString();
-            document.getElementById('kpiUnauditedPieces').innerText = `ยอดระบบ ${unauditedPieces.toLocaleString()} ชิ้น`;
+            document.getElementById('kpiUnauditedPieces').innerText = `ยอดระบบ ${formatQty(unauditedPieces)} ชิ้น`;
 
             document.getElementById('kpiMatchedSku').innerText = matchedCount.toLocaleString();
-            document.getElementById('kpiMatchedPieces').innerText = `นับได้ ${matchedPieces.toLocaleString()} ชิ้น`;
+            document.getElementById('kpiMatchedPieces').innerText = `นับได้ ${formatQty(matchedPieces)} ชิ้น`;
 
             document.getElementById('kpiShortSku').innerText = shortCount.toLocaleString();
-            document.getElementById('kpiShortPieces').innerText = `ขาดรวม ${shortPieces.toLocaleString()} ชิ้น`;
+            document.getElementById('kpiShortPieces').innerText = `ขาดรวม ${formatQty(shortPieces)} ชิ้น`;
 
             document.getElementById('kpiOverSku').innerText = overCount.toLocaleString();
-            document.getElementById('kpiOverPieces').innerText = `เกินรวม +${overPieces.toLocaleString()} ชิ้น`;
+            document.getElementById('kpiOverPieces').innerText = `เกินรวม ${formatQty(overPieces, true)} ชิ้น`;
 
-            document.getElementById('footerSysUnits').innerText = sumSys.toLocaleString();
-            document.getElementById('footerActualUnits').innerText = sumActual.toLocaleString();
+            document.getElementById('footerSysUnits').innerText = formatQty(sumSys);
+            document.getElementById('footerActualUnits').innerText = formatQty(sumActual);
         }
 
         function renderTable() {
@@ -1583,14 +1623,14 @@
             } else {
                 tbody.innerHTML = pageData.map(item => {
                     const rec = auditRecords[item.rowId];
-                    const actual = rec ? (Number(rec.qty) || 0) : 0;
-                    const diff = actual - item.sysQty;
+                    const actual = rec ? (parseDecimal5(rec.qty) || 0) : 0;
+                    const diff = round5(actual - item.sysQty);
 
                     let badgeHtml = '<span class="badge badge-wait">ยังไม่นับ</span>';
                     if (rec) {
                         if (diff === 0) badgeHtml = '<span class="badge badge-ok">ตรงตามระบบ</span>';
-                        else if (diff < 0) badgeHtml = `<span class="badge badge-short">ขาด ${Math.abs(diff)}</span>`;
-                        else badgeHtml = `<span class="badge badge-diff">เกิน +${diff}</span>`;
+                        else if (diff < 0) badgeHtml = `<span class="badge badge-short">ขาด ${formatQty(Math.abs(diff))}</span>`;
+                        else badgeHtml = `<span class="badge badge-diff">เกิน ${formatQty(diff, true)}</span>`;
                     }
 
                     const subDetails = [
@@ -1614,13 +1654,13 @@
                                 <div>${item.group}</div>
                                 <div style="font-size:10px; color:#0ea5e9;">${item.scope}</div>
                             </td>
-                            <td style="text-align:right; font-weight:700;">${item.sysQty} ${item.unit}</td>
+                            <td style="text-align:right; font-weight:700;">${formatQty(item.sysQty)} ${item.unit}</td>
                             <td style="text-align:center;">
                                 <div style="display:inline-flex; align-items:center; gap:5px;">
                                     <button class="qty-btn" onclick="processCount('${item.rowId}', -1)">-</button>
-                                    <input type="number" class="qty-direct-input" min="0" inputmode="numeric"
+                                    <input type="number" class="qty-direct-input" min="0" step="any" inputmode="decimal"
                                         style="color:${rec ? '#10b981' : '#94a3b8'};"
-                                        value="${actual}"
+                                        value="${formatQty(actual).replace(/,/g, '')}"
                                         onchange="setDirectCount('${item.rowId}', this.value)"
                                         onkeypress="if(event.key==='Enter') this.blur()">
                                     <button class="qty-btn" onclick="processCount('${item.rowId}', 1)">+</button>
@@ -1628,7 +1668,7 @@
                                 </div>
                             </td>
                             <td style="text-align:right; font-weight:700; color:${!rec ? '#94a3b8' : (diff===0 ? '#10b981' : '#ef4444')};">
-                                ${rec ? (diff > 0 ? '+' + diff : diff) : '-'}
+                                ${rec ? formatQty(diff, true) : '-'}
                             </td>
                             <td>
                                 ${badgeHtml}
@@ -1677,8 +1717,8 @@
 
             filteredList.forEach(item => {
                 const rec = auditRecords[item.rowId];
-                const actual = rec ? (Number(rec.qty) || 0) : 0;
-                const diff = actual - item.sysQty;
+                const actual = rec ? (parseDecimal5(rec.qty) || 0) : 0;
+                const diff = round5(actual - item.sysQty);
                 const status = !rec ? 'ยังไม่นับ' : (diff === 0 ? 'ตรงตามระบบ' : (diff < 0 ? 'ขาด' : 'เกิน'));
 
                 const rowDate = rec && rec.auditDate ? rec.auditDate : defaultDate;
@@ -1703,7 +1743,7 @@
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `Bikezone_Stock_Audit_${selectedBranch}_${defaultDate}.csv`;
+            link.download = `Yolance_Stock_Audit_${selectedBranch}_${defaultDate}.csv`;
             link.click();
         }
 
