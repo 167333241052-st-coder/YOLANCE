@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -39,6 +39,18 @@
         .badge-stock { background: rgba(6, 182, 212, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 12px; text-transform: uppercase; }
         .brand-subtitle { font-size: 11px; color: #94a3b8; letter-spacing: 0.8px; font-weight: 600; margin-top: 2px; text-transform: uppercase; }
         .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .lang-switcher {
+            display: inline-flex; align-items: center; background: #131f3d;
+            border: 1px solid #334155; border-radius: 6px; padding: 2px; gap: 2px;
+        }
+        .lang-btn {
+            padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 700;
+            cursor: pointer; border: none; background: transparent; color: #94a3b8;
+            transition: all 0.15s ease;
+        }
+        .lang-btn:hover { color: #ffffff; }
+        .lang-btn.active { background: var(--accent-cyan); color: #0b1329; }
 
         .btn {
             padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -240,39 +252,43 @@
             <div>
                 <div class="brand-title">
                     YOLANCE (THAILAND) CO., LTD.
-                    <span class="badge-stock">Real-Time Multi-User Audit</span>
+                    <span class="badge-stock" data-i18n="badgeStock">Real-Time Multi-User Audit</span>
                 </div>
-                <div class="brand-subtitle">INVENTORY VERIFICATION & BARCODE CONTROL CENTER</div>
+                <div class="brand-subtitle" data-i18n="brandSubtitle">INVENTORY VERIFICATION & BARCODE CONTROL CENTER</div>
             </div>
         </div>
         <div class="header-actions">
-            <button class="btn btn-outline" onclick="openSetupModal(true)"><i class="fa-solid fa-user-pen"></i> ข้อมูลทีมนับ</button>
-            <button class="btn btn-outline" onclick="loadStockData()"><i class="fa-solid fa-rotate"></i> Sync Sheets</button>
-            <button class="btn btn-green" onclick="exportAuditCSV()"><i class="fa-solid fa-file-excel"></i> ส่งออก Excel / CSV</button>
-            <button class="btn btn-danger" onclick="resetAllCounts()"><i class="fa-solid fa-trash-can"></i> ล้างยอดนับ</button>
+            <div class="lang-switcher" role="group" aria-label="Language Switcher">
+                <button type="button" id="langBtnTH" class="lang-btn" onclick="setLanguage('TH')">TH</button>
+                <button type="button" id="langBtnENG" class="lang-btn active" onclick="setLanguage('ENG')">ENG</button>
+            </div>
+            <button class="btn btn-outline" onclick="openSetupModal(true)"><i class="fa-solid fa-user-pen"></i> <span data-i18n="btnTeamInfo">Team Info</span></button>
+            <button class="btn btn-outline" onclick="loadStockData()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btnSync">Sync Sheets</span></button>
+            <button class="btn btn-green" onclick="exportAuditCSV()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btnExport">Export Excel / CSV</span></button>
+            <button class="btn btn-danger" onclick="resetAllCounts()"><i class="fa-solid fa-trash-can"></i> <span data-i18n="btnReset">Reset Counts</span></button>
         </div>
     </header>
 
     <div class="container">
         <div class="branch-tabs" id="branchTabsContainer">
-            <button class="branch-btn active" onclick="setBranchFilter('ALL')">รวมทุกสาขา (0)</button>
+            <button class="branch-btn active" onclick="setBranchFilter('ALL')">All Branches (0)</button>
         </div>
 
         <div class="meta-bar" id="metaBarContainer">
             <div class="meta-field">
-                <label>รหัสทีม (เช่น T1) <span class="req-star">*</span></label>
-                <input type="text" id="teamCodeInput" class="form-control" placeholder="บังคับระบุรหัสทีม..." oninput="saveMeta()">
+                <label><span data-i18n="lblTeamCode">TEAM CODE (E.G. T1)</span> <span class="req-star">*</span></label>
+                <input type="text" id="teamCodeInput" class="form-control" data-i18n-placeholder="phTeamCode" placeholder="Required team code..." oninput="saveMeta()">
             </div>
             <div class="meta-field">
-                <label>ชื่อผู้ตรวจนับ <span class="req-star">*</span></label>
-                <input type="text" id="staffNameInput" class="form-control" placeholder="บังคับระบุชื่อผู้ตรวจนับ..." oninput="saveMeta()">
+                <label><span data-i18n="lblStaffName">AUDITOR NAME</span> <span class="req-star">*</span></label>
+                <input type="text" id="staffNameInput" class="form-control" data-i18n-placeholder="phStaffName" placeholder="Required auditor name..." oninput="saveMeta()">
             </div>
             <div class="meta-field">
-                <label>ชื่อผู้สังเกต <span class="req-star">*</span></label>
-                <input type="text" id="observerNameInput" class="form-control" placeholder="บังคับระบุชื่อผู้สังเกต..." oninput="saveMeta()">
+                <label><span data-i18n="lblObserverName">OBSERVER NAME</span> <span class="req-star">*</span></label>
+                <input type="text" id="observerNameInput" class="form-control" data-i18n-placeholder="phObserverName" placeholder="Required observer name..." oninput="saveMeta()">
             </div>
             <div class="meta-field">
-                <label>วันที่ตรวจนับ <span class="req-star">*</span></label>
+                <label><span data-i18n="lblAuditDate">AUDIT DATE</span> <span class="req-star">*</span></label>
                 <input type="date" id="auditDateInput" class="form-control" onchange="saveMeta()">
             </div>
         </div>
@@ -280,69 +296,69 @@
         <div class="scanner-grid">
             <div class="card">
                 <div class="card-header">
-                    <span><i class="fa-solid fa-camera"></i> BARCODE SCANNER </span>
-                    <span id="dbStatusBadge" style="font-size: 11px; color: var(--accent-cyan);">⏳ กำลังโหลด...</span>
+                    <span><i class="fa-solid fa-camera"></i> <span data-i18n="scannerTitle">BARCODE SCANNER</span></span>
+                    <span id="dbStatusBadge" style="font-size: 11px; color: var(--accent-cyan);">⏳ Loading...</span>
                 </div>
                 <div class="camera-box">
                     <div id="reader"></div>
                     <div id="cameraPlaceholder" style="padding: 24px; text-align: center; color: #94a3b8;">
                         <i class="fa-solid fa-camera" style="font-size: 32px; margin-bottom: 10px; color: var(--accent-cyan);"></i>
-                        <div style="font-size: 13px; margin-bottom: 12px;">กดปุ่มด้านล่างเพื่อเปิดกล้องสแกนบาร์โค้ด</div>
-                        <button class="btn btn-primary" onclick="startCamera()"><i class="fa-solid fa-video"></i> เปิดกล้องสแกนบาร์โค้ด</button>
+                        <div style="font-size: 13px; margin-bottom: 12px;" data-i18n="camPrompt">Click the button below to open the barcode camera</div>
+                        <button class="btn btn-primary" onclick="startCamera()"><i class="fa-solid fa-video"></i> <span data-i18n="btnOpenCam">Open Barcode Camera</span></button>
                     </div>
                 </div>
                 <div class="camera-controls">
                     <select id="cameraSelect" class="form-control" style="flex: 1; display: none;" onchange="switchCamera()"></select>
-                    <button id="stopCamBtn" class="btn btn-danger" style="display: none;" onclick="stopCamera()"><i class="fa-solid fa-stop"></i> ปิดกล้อง</button>
+                    <button id="stopCamBtn" class="btn btn-danger" style="display: none;" onclick="stopCamera()"><i class="fa-solid fa-stop"></i> <span data-i18n="btnStopCam">Stop Camera</span></button>
                 </div>
 
                 <div class="scan-hint-bar">
                     <i class="fa-solid fa-bolt" style="font-size:15px;"></i>
-                    <span>เมื่อสแกนบาร์โค้ดติด หน้าต่างข้อมูลสินค้าและช่องพิมพ์จำนวนบวกเพิ่มจะเด้งขึ้นมาอัตโนมัติ (กล้องจะพักชั่วคราวไม่สแกนซ้ำ)</span>
+                    <span data-i18n="scanHint">When a barcode is detected, the product modal and quantity input pop up automatically (camera pauses temporarily to prevent duplicate scans).</span>
                 </div>
 
                 <div class="manual-bar">
                     <div class="search-box-wrapper" id="manualSearchBoxWrapper">
                         <input type="text" id="manualCodeInput" class="form-control" autocomplete="off"
-                            placeholder="พิมพ์ตัวอักษรเพื่อค้นหา หรือบาร์โค้ด..."
+                            data-i18n-placeholder="phManualSearch" placeholder="Type characters to search or enter barcode..."
                             oninput="renderSearchDropdown('manualCodeInput', 'manualSearchDropdown')"
                             onfocus="renderSearchDropdown('manualCodeInput', 'manualSearchDropdown')"
                             onkeypress="if(event.key==='Enter') handleManualAdd()">
                         <div class="search-dropdown" id="manualSearchDropdown"></div>
                     </div>
-                    <button class="btn btn-primary" onclick="handleManualAdd()"><i class="fa-solid fa-magnifying-glass-plus"></i> ค้นหา / ใส่จำนวน</button>
+                    <button class="btn btn-primary" onclick="handleManualAdd()"><i class="fa-solid fa-magnifying-glass-plus"></i> <span data-i18n="btnSearchAdd">Search / Add Qty</span></button>
                 </div>
             </div>
 
             <div class="card">
                 <div class="card-header">
-                    <span><i class="fa-solid fa-clipboard-check"></i> LIVE SCAN VERIFICATION (ผลการตรวจนับล่าสุด)</span>
-                    <span id="realtimeStatusBadge" style="font-size: 11px;">🔄 กำลังเชื่อมต่อ Real-time...</span>
+                    <span><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="liveScanTitle">LIVE SCAN VERIFICATION</span></span>
+                    <span id="realtimeStatusBadge" style="font-size: 11px;">🔄 Connecting Real-time...</span>
                 </div>
                 <div class="last-scan-box" id="lastScanBox">
                     <div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan);" id="scanCodeLabel">พร้อมตรวจนับสต๊อก...</div>
-                        <div class="scan-prod-name" id="scanProdName">ส่องบาร์โค้ดหรือพิมพ์รหัสเพื่อกรอกจำนวนสินค้า</div>
+                        <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan);" id="scanCodeLabel">Ready for stock audit...</div>
+                        <div class="scan-prod-name" id="scanProdName">Scan a barcode or type a code to enter item quantity</div>
                         <div class="scan-meta" id="scanMetaInfo" style="display: none;">
-                            <span id="scanBranchTag" style="background:#1e3a8a; color:#fff;">สาขา: -</span>
-                            <span id="scanBarcodeTag">บาร์โค้ด: -</span>
-                            <span id="scanGroup">กลุ่ม: -</span>
-                            <span id="scanScope">ขอบเขต: -</span>
-                            <span id="scanWhoTag" style="color:#059669;">นับล่าสุดโดย: -</span>
+                            <span id="scanBranchTag" style="background:#1e3a8a; color:#fff;">Branch: -</span>
+                            <span id="scanBarcodeTag">Barcode: -</span>
+                            <span id="scanGroup">Group: -</span>
+                            <span id="scanScope">Scope: -</span>
+                            <span id="scanWhoTag" style="color:#059669;">Last counted by: -</span>
                         </div>
                     </div>
 
                     <div class="scan-compare-grid">
                         <div class="compare-item">
-                            <div class="compare-label">ยอดในระบบ (System)</div>
+                            <div class="compare-label" data-i18n="lblSysQty">SYSTEM QTY</div>
                             <div class="compare-num" id="scanSysQty" style="color: var(--accent-blue);">0</div>
                         </div>
                         <div class="compare-item">
-                            <div class="compare-label">นับได้จริงรวม (Counted)</div>
+                            <div class="compare-label" data-i18n="lblCountedQty">COUNTED TOTAL</div>
                             <div class="compare-num" id="scanActualQty" style="color: var(--accent-green);">0</div>
                         </div>
                         <div class="compare-item">
-                            <div class="compare-label">ผลต่าง (Diff)</div>
+                            <div class="compare-label" data-i18n="lblDiffQty">DIFF</div>
                             <div class="compare-num" id="scanDiffQty" style="color: var(--text-secondary);">0</div>
                         </div>
                     </div>
@@ -353,90 +369,90 @@
         <div class="kpi-grid">
             <div class="kpi-card" onclick="setStatusFilter('ALL')">
                 <div>
-                    <div class="kpi-title">ทั้งหมด (TOTAL)</div>
-                    <div class="kpi-value"><span id="kpiTotalSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
-                    <div class="kpi-pieces-badge" style="background:#e0f2fe; color:#0369a1;" id="kpiTotalPieces">รวมระบบ 0 ชิ้น</div>
-                    <div class="kpi-subtext">รายการทั้งหมดในสาขาที่เลือก</div>
+                    <div class="kpi-title" data-i18n="kpiTotalTitle">TOTAL</div>
+                    <div class="kpi-value"><span id="kpiTotalSku">0</span> <span class="kpi-unit-tag" data-i18n="unitItems">items</span></div>
+                    <div class="kpi-pieces-badge" style="background:#e0f2fe; color:#0369a1;" id="kpiTotalPieces">System total 0 pcs</div>
+                    <div class="kpi-subtext" data-i18n="kpiTotalSub">All items in selected branch</div>
                 </div>
             </div>
             <div class="kpi-card" onclick="setStatusFilter('UNAUDITED')">
                 <div>
-                    <div class="kpi-title">ยังไม่นับ (PENDING)</div>
-                    <div class="kpi-value" style="color: #64748b;"><span id="kpiUnauditedSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
-                    <div class="kpi-pieces-badge" id="kpiUnauditedPieces">ยอดระบบ 0 ชิ้น</div>
-                    <div class="kpi-subtext">รายการที่รอดำเนินการ</div>
+                    <div class="kpi-title" data-i18n="kpiPendingTitle">PENDING</div>
+                    <div class="kpi-value" style="color: #64748b;"><span id="kpiUnauditedSku">0</span> <span class="kpi-unit-tag" data-i18n="unitItems">items</span></div>
+                    <div class="kpi-pieces-badge" id="kpiUnauditedPieces">System qty 0 pcs</div>
+                    <div class="kpi-subtext" data-i18n="kpiPendingSub">Items awaiting count</div>
                 </div>
             </div>
             <div class="kpi-card" onclick="setStatusFilter('MATCH')">
                 <div>
-                    <div class="kpi-title">ตรงตามระบบ (MATCHED)</div>
-                    <div class="kpi-value" style="color: var(--accent-green);"><span id="kpiMatchedSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
-                    <div class="kpi-pieces-badge" style="background:#dcfce7; color:#166534;" id="kpiMatchedPieces">นับได้ 0 ชิ้น</div>
-                    <div class="kpi-subtext">ยอดนับจริงเท่ากับระบบ</div>
+                    <div class="kpi-title" data-i18n="kpiMatchedTitle">MATCHED</div>
+                    <div class="kpi-value" style="color: var(--accent-green);"><span id="kpiMatchedSku">0</span> <span class="kpi-unit-tag" data-i18n="unitItems">items</span></div>
+                    <div class="kpi-pieces-badge" style="background:#dcfce7; color:#166534;" id="kpiMatchedPieces">Counted 0 pcs</div>
+                    <div class="kpi-subtext" data-i18n="kpiMatchedSub">Counted qty equals system</div>
                 </div>
             </div>
             <div class="kpi-card" onclick="setStatusFilter('SHORT')">
                 <div>
-                    <div class="kpi-title">ขาด (SHORTAGE)</div>
-                    <div class="kpi-value" style="color: var(--accent-red);"><span id="kpiShortSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
-                    <div class="kpi-pieces-badge" style="background:#fee2e2; color:#b91c1c;" id="kpiShortPieces">ขาดรวม 0 ชิ้น</div>
-                    <div class="kpi-subtext">นับได้น้อยกว่ายอดระบบ</div>
+                    <div class="kpi-title" data-i18n="kpiShortTitle">SHORTAGE</div>
+                    <div class="kpi-value" style="color: var(--accent-red);"><span id="kpiShortSku">0</span> <span class="kpi-unit-tag" data-i18n="unitItems">items</span></div>
+                    <div class="kpi-pieces-badge" style="background:#fee2e2; color:#b91c1c;" id="kpiShortPieces">Short total 0 pcs</div>
+                    <div class="kpi-subtext" data-i18n="kpiShortSub">Counted less than system</div>
                 </div>
             </div>
             <div class="kpi-card" onclick="setStatusFilter('OVER')">
                 <div>
-                    <div class="kpi-title">เกิน (OVERAGE)</div>
-                    <div class="kpi-value" style="color: var(--accent-yellow);"><span id="kpiOverSku">0</span> <span class="kpi-unit-tag">รายการ</span></div>
-                    <div class="kpi-pieces-badge" style="background:#fef3c7; color:#b45309;" id="kpiOverPieces">เกินรวม +0 ชิ้น</div>
-                    <div class="kpi-subtext">นับได้มากกว่ายอดระบบ</div>
+                    <div class="kpi-title" data-i18n="kpiOverTitle">OVERAGE</div>
+                    <div class="kpi-value" style="color: var(--accent-yellow);"><span id="kpiOverSku">0</span> <span class="kpi-unit-tag" data-i18n="unitItems">items</span></div>
+                    <div class="kpi-pieces-badge" style="background:#fef3c7; color:#b45309;" id="kpiOverPieces">Over total +0 pcs</div>
+                    <div class="kpi-subtext" data-i18n="kpiOverSub">Counted more than system</div>
                 </div>
             </div>
         </div>
 
         <div class="card">
             <div class="card-header">
-                <span><i class="fa-solid fa-list-check"></i> INVENTORY STOCK AUDIT LEDGER (ตารางตรวจนับสต๊อกสินค้า)</span>
+                <span><i class="fa-solid fa-list-check"></i> <span data-i18n="ledgerTitle">INVENTORY STOCK AUDIT LEDGER</span></span>
                 <div style="font-size: 12px; color: var(--text-muted); font-weight: 500;">
-                    แสดง
+                    <span data-i18n="showPrefix">Show</span>
                     <select id="rowsPerPage" onchange="currentPage=1; renderTable();" style="padding: 3px 6px; border-radius: 4px; border: 1px solid var(--border-color);">
                         <option value="20">20</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
                     </select>
-                    รายการ
+                    <span data-i18n="showSuffix">items</span>
                 </div>
             </div>
 
             <div class="filter-grid" style="margin-bottom: 16px;">
                 <div class="search-box-wrapper" id="searchBoxWrapper">
                     <input type="text" id="searchInput" class="form-control" autocomplete="off"
-                        placeholder="พิมพ์ตัวอักษรเพื่อค้นหา "
+                        data-i18n-placeholder="phLedgerSearch" placeholder="Type characters to search... (click to enter qty)"
                         oninput="currentPage=1; applyFilters(); renderSearchDropdown('searchInput', 'searchDropdown');"
                         onfocus="renderSearchDropdown('searchInput', 'searchDropdown')">
                     <div class="search-dropdown" id="searchDropdown"></div>
                 </div>
                 <select id="groupFilter" class="form-control" onchange="currentPage=1; applyFilters();">
-                    <option value="">ทุกกลุ่มสินค้า</option>
+                    <option value="">All Groups</option>
                 </select>
                 <select id="scopeFilter" class="form-control" onchange="currentPage=1; applyFilters();">
-                    <option value="">ทุกขอบเขต</option>
+                    <option value="">All Scopes</option>
                 </select>
                 <select id="statusFilter" class="form-control" onchange="currentPage=1; applyFilters();">
-                    <option value="ALL">ทุกสถานะ</option>
-                    <option value="UNAUDITED">ยังไม่นับ</option>
-                    <option value="AUDITED">นับแล้วทั้งหมด</option>
-                    <option value="MATCH">ตรงตามระบบ</option>
-                    <option value="SHORT">ขาด</option>
-                    <option value="OVER">เกิน</option>
-                    <option value="DIFF">ขาด / เกินทั้งหมด</option>
+                    <option value="ALL" data-i18n="stAll">All Statuses</option>
+                    <option value="UNAUDITED" data-i18n="stUnaudited">Pending</option>
+                    <option value="AUDITED" data-i18n="stAudited">All Counted</option>
+                    <option value="MATCH" data-i18n="stMatch">Matched</option>
+                    <option value="SHORT" data-i18n="stShort">Shortage</option>
+                    <option value="OVER" data-i18n="stOver">Overage</option>
+                    <option value="DIFF" data-i18n="stDiff">All Short / Over</option>
                 </select>
                 <select id="sysQtySort" class="form-control" onchange="currentPage=1; applyFilters();">
-                    <option value="DEFAULT">ยอดระบบ: ตามชีต</option>
-                    <option value="ASC">ยอดระบบ: น้อยไปมาก</option>
-                    <option value="DESC">ยอดระบบ: มากไปน้อย</option>
+                    <option value="DEFAULT" data-i18n="sortDefault">System Qty: Sheet Order</option>
+                    <option value="ASC" data-i18n="sortAsc">System Qty: Low to High</option>
+                    <option value="DESC" data-i18n="sortDesc">System Qty: High to Low</option>
                 </select>
                 <button class="btn btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: center;" onclick="clearFilters()">
-                    <i class="fa-solid fa-filter-circle-xmark"></i> ล้างตัวกรอง
+                    <i class="fa-solid fa-filter-circle-xmark"></i> <span data-i18n="btnClearFilter">Clear Filters</span>
                 </button>
             </div>
 
@@ -444,15 +460,15 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>สาขา</th>
-                            <th>รหัสสินค้า / บาร์โค้ด</th>
-                            <th>ชื่อสินค้า (PRODUCT DETAILS)</th>
-                            <th>กลุ่ม / ขอบเขต</th>
-                            <th style="text-align: right;">ยอดระบบ</th>
-                            <th style="text-align: center;">นับจริงรวม (พิมพ์แก้ได้)</th>
-                            <th style="text-align: right;">ผลต่าง</th>
-                            <th>สถานะ / ผู้นับ</th>
-                            <th>หมายเหตุ</th>
+                            <th data-i18n="thBranch">BRANCH</th>
+                            <th data-i18n="thCode">ITEM CODE / BARCODE</th>
+                            <th data-i18n="thProduct">PRODUCT DETAILS</th>
+                            <th data-i18n="thGroupScope">GROUP / SCOPE</th>
+                            <th style="text-align: right;" data-i18n="thSysQty">SYSTEM QTY</th>
+                            <th style="text-align: center;" data-i18n="thActualQty">COUNTED TOTAL (EDITABLE)</th>
+                            <th style="text-align: right;" data-i18n="thDiff">DIFF</th>
+                            <th data-i18n="thStatusStaff">STATUS / AUDITOR</th>
+                            <th data-i18n="thNote">NOTE</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody"></tbody>
@@ -460,60 +476,58 @@
             </div>
 
             <div class="pagination-container">
-                <div id="tableInfo">กำลังโหลดข้อมูล...</div>
+                <div id="tableInfo">Loading data...</div>
                 <div class="pagination-btns" id="paginationBtns"></div>
             </div>
         </div>
     </div>
 
-    <!-- Modal บังคับกรอกข้อมูลทีมงานก่อนเริ่มงาน -->
     <div class="modal-backdrop" id="setupProfileModal">
         <div class="modal-card">
             <div class="modal-header">
                 <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px;">
                     <i class="fa-solid fa-id-card-clip" style="color:var(--accent-cyan);"></i>
-                    <span>ลงทะเบียนทีมตรวจนับก่อนเริ่มงาน</span>
+                    <span data-i18n="setupTitle">Register Audit Team Before Starting</span>
                 </div>
             </div>
             <div class="modal-body">
-                <div style="font-size:12px; color:#475569; background:#f0f9ff; padding:10px 12px; border-radius:8px; border:1px solid #bae6fd;">
-                    กรุณากรอกข้อมูลทีมงานให้ครบทั้ง 4 ช่องก่อนเริ่มสแกนหรือนับสต๊อก (ข้อมูลนี้จะถูกบันทึกติดไปกับทุกรายการและแสดงในไฟล์ Excel ที่ส่งออก)
+                <div style="font-size:12px; color:#475569; background:#f0f9ff; padding:10px 12px; border-radius:8px; border:1px solid #bae6fd;" data-i18n="setupDesc">
+                    Please fill in all 4 team fields before scanning or counting stock (this info will be saved with every record and included in exported files).
                 </div>
                 <div class="setup-field">
-                    <label>1. รหัสทีม (เช่น T1) <span class="req-star">*</span></label>
-                    <input type="text" id="setupTeamInput" class="form-control" placeholder="ระบุรหัสทีม เช่น T1, T2...">
+                    <label><span data-i18n="setupLblTeam">1. TEAM CODE (E.G. T1)</span> <span class="req-star">*</span></label>
+                    <input type="text" id="setupTeamInput" class="form-control" data-i18n-placeholder="setupPhTeam" placeholder="Enter team code e.g. T1, T2...">
                 </div>
                 <div class="setup-field">
-                    <label>2. ชื่อผู้ตรวจนับ <span class="req-star">*</span></label>
-                    <input type="text" id="setupStaffInput" class="form-control" placeholder="ระบุชื่อผู้ตรวจนับ...">
+                    <label><span data-i18n="setupLblStaff">2. AUDITOR NAME</span> <span class="req-star">*</span></label>
+                    <input type="text" id="setupStaffInput" class="form-control" data-i18n-placeholder="setupPhStaff" placeholder="Enter auditor name...">
                 </div>
                 <div class="setup-field">
-                    <label>3. ชื่อผู้สังเกต <span class="req-star">*</span></label>
-                    <input type="text" id="setupObserverInput" class="form-control" placeholder="ระบุชื่อผู้สังเกต...">
+                    <label><span data-i18n="setupLblObserver">3. OBSERVER NAME</span> <span class="req-star">*</span></label>
+                    <input type="text" id="setupObserverInput" class="form-control" data-i18n-placeholder="setupPhObserver" placeholder="Enter observer name...">
                 </div>
                 <div class="setup-field">
-                    <label>4. วันที่ตรวจนับ <span class="req-star">*</span></label>
+                    <label><span data-i18n="setupLblDate">4. AUDIT DATE</span> <span class="req-star">*</span></label>
                     <input type="date" id="setupDateInput" class="form-control">
                 </div>
-                <div class="setup-error" id="setupErrorBox">
-                    ⚠️ กรุณากรอกข้อมูลให้ครบทุกช่องก่อนเริ่มทำงาน
+                <div class="setup-error" id="setupErrorBox" data-i18n="setupError">
+                    ⚠️ Please fill in all required fields before starting.
                 </div>
             </div>
             <div class="modal-footer" style="grid-template-columns: 1fr;">
                 <button type="button" class="btn btn-green" style="justify-content:center; padding:13px; font-size:15px;" onclick="submitSetupModal()">
-                    <i class="fa-solid fa-circle-check"></i> บันทึกข้อมูลและเริ่มทำงาน
+                    <i class="fa-solid fa-circle-check"></i> <span data-i18n="btnSaveStart">Save & Start</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Popup Modal สำหรับแสดงรายละเอียดสินค้าและใส่จำนวนบวกเพิ่ม -->
     <div class="modal-backdrop" id="scanQtyModal">
         <div class="modal-card">
             <div class="modal-header">
                 <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px;">
                     <i class="fa-solid fa-box-open" style="color:var(--accent-cyan);"></i>
-                    <span id="modalHeaderTitle">บันทึกจำนวนสินค้า (บวกเพิ่ม)</span>
+                    <span id="modalHeaderTitle" data-i18n="modalTitle">Record Item Quantity (Add)</span>
                 </div>
                 <button type="button" onclick="closeScanModal()" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">
                     <i class="fa-solid fa-xmark"></i>
@@ -522,26 +536,26 @@
             <div class="modal-body">
                 <div class="modal-prod-box">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                        <span style="font-size:12px; font-weight:800; color:#0284c7;" id="modalCodeText">รหัส: -</span>
+                        <span style="font-size:12px; font-weight:800; color:#0284c7;" id="modalCodeText">Code: -</span>
                         <span class="badge-branch" id="modalBranchText">CNX</span>
                     </div>
-                    <div class="modal-prod-title" id="modalProdName">ชื่อสินค้า</div>
+                    <div class="modal-prod-title" id="modalProdName">Product Name</div>
                     <div class="modal-tags" id="modalTags"></div>
                 </div>
 
                 <div class="modal-stats-row">
                     <div class="modal-stat-pill">
-                        <div style="font-size:11px; font-weight:700; color:#64748b;">ยอดในระบบ</div>
+                        <div style="font-size:11px; font-weight:700; color:#64748b;" data-i18n="modalSysQtyLabel">System Qty</div>
                         <div style="font-size:20px; font-weight:800; color:#0ea5e9; margin-top:2px;" id="modalSysQty">0</div>
                     </div>
                     <div class="modal-stat-pill">
-                        <div style="font-size:11px; font-weight:700; color:#64748b;">นับไปแล้วก่อนหน้านี้</div>
+                        <div style="font-size:11px; font-weight:700; color:#64748b;" data-i18n="modalPrevQtyLabel">Previously Counted</div>
                         <div style="font-size:20px; font-weight:800; color:#10b981; margin-top:2px;" id="modalPrevQty">0</div>
                     </div>
                 </div>
 
                 <div class="modal-qty-section">
-                    <div style="font-size:13px; font-weight:800; color:#065f46;">ระบุจำนวนที่นับเพิ่มครั้งนี้ (+) (ทศนิยมไม่เกิน 5 ตำแหน่ง)</div>
+                    <div style="font-size:13px; font-weight:800; color:#065f46;" data-i18n="modalAddPrompt">Enter quantity to add (+) (up to 5 decimals)</div>
                     <div class="modal-qty-controls">
                         <button type="button" class="modal-step-btn" onclick="stepModalQty(-1)">-</button>
                         <input type="number" id="modalAddQtyInput" class="modal-qty-input" value="1" min="0.00001" step="any" inputmode="decimal"
@@ -550,22 +564,22 @@
                         <button type="button" class="modal-step-btn" onclick="stepModalQty(1)">+</button>
                     </div>
                     <div class="quick-add-row">
-                        <button type="button" class="quick-chip" onclick="setModalAddQty(1)">1 ชิ้น</button>
+                        <button type="button" class="quick-chip" onclick="setModalAddQty(1)" data-i18n="chipOne">1 pc</button>
                         <button type="button" class="quick-chip" onclick="addToModalQty(5)">+5</button>
                         <button type="button" class="quick-chip" onclick="addToModalQty(10)">+10</button>
                         <button type="button" class="quick-chip" onclick="addToModalQty(20)">+20</button>
                     </div>
                     <div style="margin-top:10px; font-size:12px; font-weight:700; color:#047857;" id="modalNewTotalPreview">
-                        ยอดรวมหลังบันทึก: 1 ชิ้น
+                        Total after save: 1
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline" style="color:#475569; border-color:#cbd5e1; justify-content:center; padding:12px;" onclick="closeScanModal()">
-                    ยกเลิก
+                    <span data-i18n="btnCancel">Cancel</span>
                 </button>
                 <button type="button" class="btn btn-green" style="justify-content:center; padding:12px; font-size:15px;" onclick="submitScanModal()">
-                    <i class="fa-solid fa-check"></i> บวกเพิ่มและบันทึก
+                    <i class="fa-solid fa-check"></i> <span data-i18n="btnAddSave">Add & Save</span>
                 </button>
             </div>
         </div>
@@ -573,10 +587,10 @@
 
     <footer>
         <div class="footer-stats">
-            <div><span class="stat-label">สาขา:</span><span class="stat-val" id="footerBranch">รวมทุกสาขา</span></div>
-            <div><span class="stat-label">ทีม/ผู้ตรวจนับ/ผู้สังเกต:</span><span class="stat-val" id="footerStaff">-</span></div>
-            <div><span class="stat-label">รวมยอดในระบบ:</span><span class="stat-val" id="footerSysUnits">0</span></div>
-            <div><span class="stat-label">รวมยอดนับจริง:</span><span class="stat-val" id="footerActualUnits" style="color: #10b981;">0</span></div>
+            <div><span class="stat-label" data-i18n="footBranch">Branch:</span><span class="stat-val" id="footerBranch">All Branches</span></div>
+            <div><span class="stat-label" data-i18n="footStaff">Team / Auditor / Observer:</span><span class="stat-val" id="footerStaff">-</span></div>
+            <div><span class="stat-label" data-i18n="footSys">Total System Qty:</span><span class="stat-val" id="footerSysUnits">0</span></div>
+            <div><span class="stat-label" data-i18n="footActual">Total Counted Qty:</span><span class="stat-val" id="footerActualUnits" style="color: #10b981;">0</span></div>
         </div>
         <div>© YOLANCE (THAILAND) CO., LTD. - REAL-TIME MULTI-USER STOCK AUDIT</div>
     </footer>
@@ -587,6 +601,418 @@
         const FIREBASE_URL = 'https://yolance-stock-default-rtdb.asia-southeast1.firebasedatabase.app';
         const DECIMALS = 5;
         const DECIMAL_FACTOR = Math.pow(10, DECIMALS);
+
+        const I18N = {
+            ENG: {
+                htmlLang: 'en',
+                badgeStock: 'Real-Time Multi-User Audit',
+                brandSubtitle: 'INVENTORY VERIFICATION & BARCODE CONTROL CENTER',
+                btnTeamInfo: 'Team Info',
+                btnSync: 'Sync Sheets',
+                btnExport: 'Export Excel / CSV',
+                btnReset: 'Reset Counts',
+                allBranches: 'All Branches',
+                branchNames: {
+                    'ALL': 'All Branches',
+                    'CNX': 'Chiang Mai Branch (CNX)',
+                    'HQ': 'Headquarters (HQ)',
+                    'BKK': 'Bangkok Branch (BKK)'
+                },
+                lblTeamCode: 'TEAM CODE (E.G. T1)',
+                phTeamCode: 'Required team code...',
+                lblStaffName: 'AUDITOR NAME',
+                phStaffName: 'Required auditor name...',
+                lblObserverName: 'OBSERVER NAME',
+                phObserverName: 'Required observer name...',
+                lblAuditDate: 'AUDIT DATE',
+                scannerTitle: 'BARCODE SCANNER',
+                dbLoading: '⏳ Loading...',
+                dbSyncing: '⏳ Syncing data...',
+                dbError: '❌ Load failed (check sheet share permissions)',
+                dbSynced: '✅ Synced ({count} items)',
+                camPrompt: 'Click the button below to open the barcode camera',
+                btnOpenCam: 'Open Barcode Camera',
+                btnStopCam: 'Stop Camera',
+                noCamera: 'No camera found on this device. Please check camera permissions.',
+                camError: 'Unable to open camera: ',
+                camDefaultLabel: 'Camera #{idx}',
+                scanHint: 'When a barcode is detected, the product modal and quantity input pop up automatically (camera pauses temporarily to prevent duplicate scans).',
+                phManualSearch: 'Type characters to search or enter barcode...',
+                btnSearchAdd: 'Search / Add Qty',
+                liveScanTitle: 'LIVE SCAN VERIFICATION',
+                rtConnecting: '🔄 Connecting Real-time...',
+                rtOnline: '<span style="color:#10b981; font-weight:700;">🟢 Online Real-Time</span>',
+                rtReconnecting: '<span style="color:#f59e0b; font-weight:700;">🟡 Reconnecting Real-time...</span>',
+                rtError: '<span style="color:#ef4444; font-weight:700;">❌ Connection error</span>',
+                scanReadyTitle: 'Ready for stock audit...',
+                scanReadyDesc: 'Scan a barcode or type a code to enter item quantity',
+                scanMetaBranch: 'Branch: {val}',
+                scanMetaBarcode: 'Barcode: {val}',
+                scanMetaGroup: 'Group: {val}',
+                scanMetaScope: 'Scope: {val}',
+                scanMetaWho: 'Last counted by: {staff}{obs} ({time})',
+                scanMetaObserverPart: ' | Observer: {obs}',
+                scanMetaWhoEmpty: 'Last counted by: -',
+                scanCodePrefix: 'Item Code: {code}',
+                lblSysQty: 'SYSTEM QTY',
+                lblCountedQty: 'COUNTED TOTAL',
+                lblDiffQty: 'DIFF',
+                kpiTotalTitle: 'TOTAL',
+                kpiPendingTitle: 'PENDING',
+                kpiMatchedTitle: 'MATCHED',
+                kpiShortTitle: 'SHORTAGE',
+                kpiOverTitle: 'OVERAGE',
+                unitItems: 'items',
+                kpiTotalPcs: 'System total {qty} pcs',
+                kpiPendingPcs: 'System qty {qty} pcs',
+                kpiMatchedPcs: 'Counted {qty} pcs',
+                kpiShortPcs: 'Short total {qty} pcs',
+                kpiOverPcs: 'Over total {qty} pcs',
+                kpiTotalSub: 'All items in selected branch',
+                kpiPendingSub: 'Items awaiting count',
+                kpiMatchedSub: 'Counted qty equals system',
+                kpiShortSub: 'Counted less than system',
+                kpiOverSub: 'Counted more than system',
+                ledgerTitle: 'INVENTORY STOCK AUDIT LEDGER',
+                showPrefix: 'Show',
+                showSuffix: 'items',
+                phLedgerSearch: 'Type characters to search... (click to enter qty)',
+                allGroupsOpt: 'All Groups ({count})',
+                allScopesOpt: 'All Scopes ({count})',
+                stAll: 'All Statuses',
+                stUnaudited: 'Pending',
+                stAudited: 'All Counted',
+                stMatch: 'Matched',
+                stShort: 'Shortage',
+                stOver: 'Overage',
+                stDiff: 'All Short / Over',
+                sortDefault: 'System Qty: Sheet Order',
+                sortAsc: 'System Qty: Low to High',
+                sortDesc: 'System Qty: High to Low',
+                btnClearFilter: 'Clear Filters',
+                thBranch: 'BRANCH',
+                thCode: 'ITEM CODE / BARCODE',
+                thProduct: 'PRODUCT DETAILS',
+                thGroupScope: 'GROUP / SCOPE',
+                thSysQty: 'SYSTEM QTY',
+                thActualQty: 'COUNTED TOTAL (EDITABLE)',
+                thDiff: 'DIFF',
+                thStatusStaff: 'STATUS / AUDITOR',
+                thNote: 'NOTE',
+                badgeWait: 'Pending',
+                badgeOk: 'Matched',
+                badgeShort: 'Short {qty}',
+                badgeDiff: 'Over {qty}',
+                btnMatchRow: '✓ Match',
+                detailSize: 'Size: {val}',
+                detailColor: 'Color: {val}',
+                detailShelf: 'Size Range: {val}',
+                observerLabel: 'Observer: {val}',
+                notePlaceholder: 'Note...',
+                emptyTable: 'No matching items found',
+                tableInfo: 'Showing {from} to {to} of {total} items',
+                ddNoMatch: 'No items match these characters',
+                ddHeaderMany: 'Showing {shown} of {total} items (click to enter qty)',
+                ddHeaderSome: 'Found {total} items (click to enter qty)',
+                ddHeaderRight: 'Click to open modal',
+                ddSysQty: 'Sys {qty} {unit}',
+                ddAddAction: '+ Enter Qty',
+                setupTitle: 'Register Audit Team Before Starting',
+                setupDesc: 'Please fill in all 4 team fields before scanning or counting stock (this info will be saved with every record and included in exported files).',
+                setupLblTeam: '1. TEAM CODE (E.G. T1)',
+                setupPhTeam: 'Enter team code e.g. T1, T2...',
+                setupLblStaff: '2. AUDITOR NAME',
+                setupPhStaff: 'Enter auditor name...',
+                setupLblObserver: '3. OBSERVER NAME',
+                setupPhObserver: 'Enter observer name...',
+                setupLblDate: '4. AUDIT DATE',
+                setupError: '⚠️ Please fill in all required fields before starting.',
+                btnSaveStart: 'Save & Start',
+                modalTitle: 'Record Item Quantity (Add)',
+                modalCodeText: 'Item Code: {code}',
+                modalBarcodePart: ' | Barcode: {barcode}',
+                modalTagGroup: 'Group: {val}',
+                modalTagScope: 'Scope: {val}',
+                modalTagSize: 'Size: {val}',
+                modalTagColor: 'Color: {val}',
+                modalSysQtyLabel: 'System Qty',
+                modalPrevQtyLabel: 'Previously Counted',
+                modalAddPrompt: 'Enter quantity to add (+) (up to 5 decimals)',
+                chipOne: '1 pc',
+                modalNewTotalPreview: 'Total after save: {prev} + {add} = {total} {unit}',
+                modalInvalidQty: 'Please enter a quantity greater than 0 (up to 5 decimal places).',
+                btnCancel: 'Cancel',
+                btnAddSave: 'Add & Save',
+                footBranch: 'Branch:',
+                footStaff: 'Team / Auditor / Observer:',
+                footSys: 'Total System Qty:',
+                footActual: 'Total Counted Qty:',
+                footerUnassignedAuditor: 'Unassigned auditor',
+                footerObserverPrefix: '(Observer: {obs})',
+                resetConfirm: 'Confirm resetting all audit counts (including counts synced across all team members)?',
+                csvHeaders: ['Audit Date', 'Branch', 'Team Code', 'Last Auditor', 'Observer', 'Item Code', 'Barcode Name', 'Product Name', 'Group', 'Scope', 'System Qty', 'Counted Total', 'Diff', 'Status', 'Note', 'Time'],
+                csvStatusWait: 'Pending',
+                csvStatusOk: 'Matched',
+                csvStatusShort: 'Shortage',
+                csvStatusOver: 'Overage'
+            },
+            TH: {
+                htmlLang: 'th',
+                badgeStock: 'Real-Time Multi-User Audit',
+                brandSubtitle: 'INVENTORY VERIFICATION & BARCODE CONTROL CENTER',
+                btnTeamInfo: 'ข้อมูลทีมนับ',
+                btnSync: 'Sync Sheets',
+                btnExport: 'ส่งออก Excel / CSV',
+                btnReset: 'ล้างยอดนับ',
+                allBranches: 'รวมทุกสาขา',
+                branchNames: {
+                    'ALL': 'รวมทุกสาขา',
+                    'CNX': 'สาขาเชียงใหม่ (CNX)',
+                    'HQ': 'สำนักงานใหญ่ (HQ)',
+                    'BKK': 'สาขากรุงเทพ (BKK)'
+                },
+                lblTeamCode: 'รหัสทีม (เช่น T1)',
+                phTeamCode: 'บังคับระบุรหัสทีม...',
+                lblStaffName: 'ชื่อผู้ตรวจนับ',
+                phStaffName: 'บังคับระบุชื่อผู้ตรวจนับ...',
+                lblObserverName: 'ชื่อผู้สังเกต',
+                phObserverName: 'บังคับระบุชื่อผู้สังเกต...',
+                lblAuditDate: 'วันที่ตรวจนับ',
+                scannerTitle: 'BARCODE SCANNER',
+                dbLoading: '⏳ กำลังโหลด...',
+                dbSyncing: '⏳ กำลังซิงค์ข้อมูล...',
+                dbError: '❌ โหลดไม่ได้ (ตรวจสอบสิทธิ์แชร์ชีต)',
+                dbSynced: '✅ ซิงค์แล้ว ({count} รายการ)',
+                camPrompt: 'กดปุ่มด้านล่างเพื่อเปิดกล้องสแกนบาร์โค้ด',
+                btnOpenCam: 'เปิดกล้องสแกนบาร์โค้ด',
+                btnStopCam: 'ปิดกล้อง',
+                noCamera: 'ไม่พบกล้องในอุปกรณ์นี้ กรุณาตรวจสอบสิทธิ์การเข้าถึงกล้อง',
+                camError: 'ไม่สามารถเปิดกล้องได้: ',
+                camDefaultLabel: 'กล้องตัวที่ {idx}',
+                scanHint: 'เมื่อสแกนบาร์โค้ดติด หน้าต่างข้อมูลสินค้าและช่องพิมพ์จำนวนบวกเพิ่มจะเด้งขึ้นมาอัตโนมัติ (กล้องจะพักชั่วคราวไม่สแกนซ้ำ)',
+                phManualSearch: 'พิมพ์ตัวอักษรเพื่อค้นหา หรือบาร์โค้ด...',
+                btnSearchAdd: 'ค้นหา / ใส่จำนวน',
+                liveScanTitle: 'LIVE SCAN VERIFICATION (ผลการตรวจนับล่าสุด)',
+                rtConnecting: '🔄 กำลังเชื่อมต่อ Real-time...',
+                rtOnline: '<span style="color:#10b981; font-weight:700;">🟢 ออนไลน์ Real-Time </span>',
+                rtReconnecting: '<span style="color:#f59e0b; font-weight:700;">🟡 กำลังเชื่อมต่อ Real-time ใหม่...</span>',
+                rtError: '<span style="color:#ef4444; font-weight:700;">❌ เชื่อมต่อขัดข้อง</span>',
+                scanReadyTitle: 'พร้อมตรวจนับสต๊อก...',
+                scanReadyDesc: 'ส่องบาร์โค้ดหรือพิมพ์รหัสเพื่อกรอกจำนวนสินค้า',
+                scanMetaBranch: 'สาขา: {val}',
+                scanMetaBarcode: 'บาร์โค้ด: {val}',
+                scanMetaGroup: 'กลุ่ม: {val}',
+                scanMetaScope: 'ขอบเขต: {val}',
+                scanMetaWho: 'นับล่าสุดโดย: {staff}{obs} ({time})',
+                scanMetaObserverPart: ' | สังเกต: {obs}',
+                scanMetaWhoEmpty: 'นับล่าสุดโดย: -',
+                scanCodePrefix: 'รหัสสินค้า: {code}',
+                lblSysQty: 'ยอดในระบบ (System)',
+                lblCountedQty: 'นับได้จริงรวม (Counted)',
+                lblDiffQty: 'ผลต่าง (Diff)',
+                kpiTotalTitle: 'ทั้งหมด (TOTAL)',
+                kpiPendingTitle: 'ยังไม่นับ (PENDING)',
+                kpiMatchedTitle: 'ตรงตามระบบ (MATCHED)',
+                kpiShortTitle: 'ขาด (SHORTAGE)',
+                kpiOverTitle: 'เกิน (OVERAGE)',
+                unitItems: 'รายการ',
+                kpiTotalPcs: 'รวมระบบ {qty} ชิ้น',
+                kpiPendingPcs: 'ยอดระบบ {qty} ชิ้น',
+                kpiMatchedPcs: 'นับได้ {qty} ชิ้น',
+                kpiShortPcs: 'ขาดรวม {qty} ชิ้น',
+                kpiOverPcs: 'เกินรวม {qty} ชิ้น',
+                kpiTotalSub: 'รายการทั้งหมดในสาขาที่เลือก',
+                kpiPendingSub: 'รายการที่รอดำเนินการ',
+                kpiMatchedSub: 'ยอดนับจริงเท่ากับระบบ',
+                kpiShortSub: 'นับได้น้อยกว่ายอดระบบ',
+                kpiOverSub: 'นับได้มากกว่ายอดระบบ',
+                ledgerTitle: 'INVENTORY STOCK AUDIT LEDGER (ตารางตรวจนับสต๊อกสินค้า)',
+                showPrefix: 'แสดง',
+                showSuffix: 'รายการ',
+                phLedgerSearch: 'พิมพ์ตัวอักษรเพื่อค้นหา... (คลิกเลือกเพื่อกรอกยอดทันที)',
+                allGroupsOpt: 'ทุกกลุ่มสินค้า ({count})',
+                allScopesOpt: 'ทุกขอบเขต ({count})',
+                stAll: 'ทุกสถานะ',
+                stUnaudited: 'ยังไม่นับ',
+                stAudited: 'นับแล้วทั้งหมด',
+                stMatch: 'ตรงตามระบบ',
+                stShort: 'ขาด',
+                stOver: 'เกิน',
+                stDiff: 'ขาด / เกินทั้งหมด',
+                sortDefault: 'ยอดระบบ: ตามชีต',
+                sortAsc: 'ยอดระบบ: น้อยไปมาก',
+                sortDesc: 'ยอดระบบ: มากไปน้อย',
+                btnClearFilter: 'ล้างตัวกรอง',
+                thBranch: 'สาขา',
+                thCode: 'รหัสสินค้า / บาร์โค้ด',
+                thProduct: 'ชื่อสินค้า (PRODUCT DETAILS)',
+                thGroupScope: 'กลุ่ม / ขอบเขต',
+                thSysQty: 'ยอดระบบ',
+                thActualQty: 'นับจริงรวม (พิมพ์แก้ได้)',
+                thDiff: 'ผลต่าง',
+                thStatusStaff: 'สถานะ / ผู้นับ',
+                thNote: 'หมายเหตุ',
+                badgeWait: 'ยังไม่นับ',
+                badgeOk: 'ตรงตามระบบ',
+                badgeShort: 'ขาด {qty}',
+                badgeDiff: 'เกิน {qty}',
+                btnMatchRow: '✓ ตรง',
+                detailSize: 'ขนาด: {val}',
+                detailColor: 'สี: {val}',
+                detailShelf: 'ช่วงไซส์: {val}',
+                observerLabel: 'สังเกต: {val}',
+                notePlaceholder: 'หมายเหตุ...',
+                emptyTable: 'ไม่พบรายการสินค้า',
+                tableInfo: 'แสดง {from} ถึง {to} จากทั้งหมด {total} รายการ',
+                ddNoMatch: 'ไม่พบสินค้าที่มีตัวอักษรนี้',
+                ddHeaderMany: 'แสดง {shown} จาก {total} รายการ (คลิกเพื่อกรอกยอด)',
+                ddHeaderSome: 'พบ {total} รายการ (คลิกเพื่อกรอกยอด)',
+                ddHeaderRight: 'คลิกเพื่อเปิดหน้าต่าง',
+                ddSysQty: 'ระบบ {qty} {unit}',
+                ddAddAction: '+ กรอกยอด',
+                setupTitle: 'ลงทะเบียนทีมตรวจนับก่อนเริ่มงาน',
+                setupDesc: 'กรุณากรอกข้อมูลทีมงานให้ครบทั้ง 4 ช่องก่อนเริ่มสแกนหรือนับสต๊อก (ข้อมูลนี้จะถูกบันทึกติดไปกับทุกรายการและแสดงในไฟล์ Excel ที่ส่งออก)',
+                setupLblTeam: '1. รหัสทีม (เช่น T1)',
+                setupPhTeam: 'ระบุรหัสทีม เช่น T1, T2...',
+                setupLblStaff: '2. ชื่อผู้ตรวจนับ',
+                setupPhStaff: 'ระบุชื่อผู้ตรวจนับ...',
+                setupLblObserver: '3. ชื่อผู้สังเกต',
+                setupPhObserver: 'ระบุชื่อผู้สังเกต...',
+                setupLblDate: '4. วันที่ตรวจนับ',
+                setupError: '⚠️ กรุณากรอกข้อมูลให้ครบทุกช่องก่อนเริ่มทำงาน',
+                btnSaveStart: 'บันทึกข้อมูลและเริ่มทำงาน',
+                modalTitle: 'บันทึกจำนวนสินค้า (บวกเพิ่ม)',
+                modalCodeText: 'รหัสสินค้า: {code}',
+                modalBarcodePart: ' | บาร์โค้ด: {barcode}',
+                modalTagGroup: 'กลุ่ม: {val}',
+                modalTagScope: 'ขอบเขต: {val}',
+                modalTagSize: 'ขนาด: {val}',
+                modalTagColor: 'สี: {val}',
+                modalSysQtyLabel: 'ยอดในระบบ',
+                modalPrevQtyLabel: 'นับไปแล้วก่อนหน้านี้',
+                modalAddPrompt: 'ระบุจำนวนที่นับเพิ่มครั้งนี้ (+) (ทศนิยมไม่เกิน 5 ตำแหน่ง)',
+                chipOne: '1 ชิ้น',
+                modalNewTotalPreview: 'ยอดรวมหลังบันทึก: {prev} + {add} = {total} {unit}',
+                modalInvalidQty: 'กรุณาระบุจำนวนมากกว่า 0 (ทศนิยมไม่เกิน 5 ตำแหน่ง)',
+                btnCancel: 'ยกเลิก',
+                btnAddSave: 'บวกเพิ่มและบันทึก',
+                footBranch: 'สาขา:',
+                footStaff: 'ทีม/ผู้ตรวจนับ/ผู้สังเกต:',
+                footSys: 'รวมยอดในระบบ:',
+                footActual: 'รวมยอดนับจริง:',
+                footerUnassignedAuditor: 'ยังไม่ระบุผู้นับ',
+                footerObserverPrefix: '(ผู้สังเกต: {obs})',
+                resetConfirm: 'ยืนยันการล้างยอดตรวจนับทั้งหมด (รวมถึงยอดที่ซิงค์ร่วมกับทีมงานทุกคน) ใช่หรือไม่?',
+                csvHeaders: ['วันที่ตรวจนับ', 'สาขา', 'รหัสทีม', 'ผู้ตรวจนับล่าสุด', 'ผู้สังเกต', 'รหัสสินค้า', 'ชื่อบาร์โค้ด', 'ชื่อสินค้า', 'กลุ่ม', 'ขอบเขต', 'ยอดในระบบ', 'นับได้จริงรวม', 'ผลต่าง', 'สถานะ', 'หมายเหตุ', 'เวลา'],
+                csvStatusWait: 'ยังไม่นับ',
+                csvStatusOk: 'ตรงตามระบบ',
+                csvStatusShort: 'ขาด',
+                csvStatusOver: 'เกิน'
+            }
+        };
+
+        let currentLang = 'ENG';
+        let dbLoadState = { status: 'loading', count: 0 };
+        let rtStreamState = 'connecting';
+
+        function t(key, params = {}) {
+            const dict = I18N[currentLang] || I18N.ENG;
+            let str = dict[key] !== undefined ? dict[key] : (I18N.ENG[key] !== undefined ? I18N.ENG[key] : key);
+            if (typeof str === 'string') {
+                Object.keys(params).forEach(k => {
+                    str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), params[k]);
+                });
+            }
+            return str;
+        }
+
+        function getBranchLabel(branchCode) {
+            const dict = I18N[currentLang] || I18N.ENG;
+            return (dict.branchNames && dict.branchNames[branchCode]) || branchCode;
+        }
+
+        function applyStaticTranslations() {
+            document.documentElement.lang = t('htmlLang');
+            document.getElementById('langBtnTH').classList.toggle('active', currentLang === 'TH');
+            document.getElementById('langBtnENG').classList.toggle('active', currentLang === 'ENG');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = t(key);
+            });
+
+            renderDbStatusBadge();
+            renderRealtimeStatusBadge();
+            document.getElementById('footerBranch').innerText = getBranchLabel(selectedBranch);
+            updateFooterStaff();
+
+            if (!lastActiveRowId) {
+                document.getElementById('scanCodeLabel').innerText = t('scanReadyTitle');
+                document.getElementById('scanProdName').innerText = t('scanReadyDesc');
+            }
+        }
+
+        function setLanguage(lang) {
+            if (!I18N[lang]) return;
+            currentLang = lang;
+            applyStaticTranslations();
+            renderBranchTabs();
+            populateDropdowns();
+            applyFilters();
+
+            if (lastActiveRowId) {
+                const activeItem = stockList.find(i => i.rowId === lastActiveRowId);
+                if (activeItem) updateLastScanCard(activeItem, auditRecords[lastActiveRowId]);
+            }
+
+            if (isModalOpen && modalTargetItem) {
+                refreshOpenScanModalTexts();
+            }
+
+            if (document.getElementById('searchDropdown').classList.contains('open')) {
+                renderSearchDropdown('searchInput', 'searchDropdown');
+            }
+            if (document.getElementById('manualSearchDropdown').classList.contains('open')) {
+                renderSearchDropdown('manualCodeInput', 'manualSearchDropdown');
+            }
+        }
+
+        function renderDbStatusBadge() {
+            const badge = document.getElementById('dbStatusBadge');
+            if (!badge) return;
+            if (dbLoadState.status === 'loading') {
+                badge.innerText = t('dbLoading');
+                badge.style.color = '#06b6d4';
+            } else if (dbLoadState.status === 'syncing') {
+                badge.innerText = t('dbSyncing');
+                badge.style.color = '#06b6d4';
+            } else if (dbLoadState.status === 'error') {
+                badge.innerText = t('dbError');
+                badge.style.color = '#ef4444';
+            } else if (dbLoadState.status === 'synced') {
+                badge.innerText = t('dbSynced', { count: dbLoadState.count.toLocaleString() });
+                badge.style.color = '#10b981';
+            }
+        }
+
+        function renderRealtimeStatusBadge() {
+            const badge = document.getElementById('realtimeStatusBadge');
+            if (!badge) return;
+            if (rtStreamState === 'online') {
+                badge.innerHTML = t('rtOnline');
+            } else if (rtStreamState === 'reconnecting') {
+                badge.innerHTML = t('rtReconnecting');
+            } else if (rtStreamState === 'error') {
+                badge.innerHTML = t('rtError');
+            } else {
+                badge.innerHTML = t('rtConnecting');
+            }
+        }
 
         let stockList = [];
         let filteredList = [];
@@ -655,7 +1081,7 @@
         document.getElementById('observerNameInput').value = localStorage.getItem('bz_observer') || '';
         document.getElementById('auditDateInput').value = todayISO;
         localStorage.setItem('bz_date', todayISO);
-        updateFooterStaff();
+        applyStaticTranslations();
         validateMetaInputs();
 
         function isMetaComplete() {
@@ -740,8 +1166,8 @@
             const observer = document.getElementById('observerNameInput').value.trim();
             const label = [
                 team ? `[${team}]` : '',
-                staff || 'ยังไม่ระบุผู้นับ',
-                observer ? `(ผู้สังเกต: ${observer})` : ''
+                staff || t('footerUnassignedAuditor'),
+                observer ? t('footerObserverPrefix', { obs: observer }) : ''
             ].filter(Boolean).join(' ');
             document.getElementById('footerStaff').innerText = label;
         }
@@ -751,7 +1177,8 @@
         }
 
         function connectRealtimeStream() {
-            const badge = document.getElementById('realtimeStatusBadge');
+            rtStreamState = 'connecting';
+            renderRealtimeStatusBadge();
             if (sseStream) {
                 sseStream.close();
                 sseStream = null;
@@ -775,7 +1202,8 @@
                         const activeItem = stockList.find(i => i.rowId === lastActiveRowId);
                         if (activeItem) updateLastScanCard(activeItem, auditRecords[lastActiveRowId]);
                     }
-                    badge.innerHTML = '<span style="color:#10b981; font-weight:700;">🟢 ออนไลน์ Real-Time </span>';
+                    rtStreamState = 'online';
+                    renderRealtimeStatusBadge();
                 });
 
                 sseStream.addEventListener('patch', (e) => {
@@ -795,10 +1223,12 @@
                 });
 
                 sseStream.onerror = () => {
-                    badge.innerHTML = '<span style="color:#f59e0b; font-weight:700;">🟡 กำลังเชื่อมต่อ Real-time ใหม่...</span>';
+                    rtStreamState = 'reconnecting';
+                    renderRealtimeStatusBadge();
                 };
             } catch (err) {
-                badge.innerHTML = '<span style="color:#ef4444; font-weight:700;">❌ เชื่อมต่อขัดข้อง</span>';
+                rtStreamState = 'error';
+                renderRealtimeStatusBadge();
             }
         }
 
@@ -833,9 +1263,8 @@
         }
 
         async function loadStockData() {
-            const badge = document.getElementById('dbStatusBadge');
-            badge.innerText = '⏳ กำลังซิงค์ข้อมูล...';
-            badge.style.color = '#06b6d4';
+            dbLoadState.status = 'syncing';
+            renderDbStatusBadge();
 
             const gidParam = GID ? `&gid=${encodeURIComponent(GID)}` : '';
             const exportUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv${gidParam}&t=${Date.now()}`;
@@ -861,14 +1290,14 @@
             }
 
             if (!csvText) {
-                badge.innerText = '❌ โหลดไม่ได้ (ตรวจสอบสิทธิ์แชร์ชีต)';
-                badge.style.color = '#ef4444';
+                dbLoadState.status = 'error';
+                renderDbStatusBadge();
                 return;
             }
 
             parseStockCSV(csvText);
-            badge.innerText = `✅ ซิงค์แล้ว (${stockList.length.toLocaleString()} รายการ)`;
-            badge.style.color = '#10b981';
+            dbLoadState = { status: 'synced', count: stockList.length };
+            renderDbStatusBadge();
         }
 
         function parseFullCSV(text) {
@@ -880,7 +1309,7 @@
                     else { inQuotes = !inQuotes; }
                 } else if (c === ',' && !inQuotes) {
                     row.push(cell.trim()); cell = '';
-                } else if ((c === '\r' || c === '\n') && !inQuotes) {
+                } else if ((c === '\n' || c === '\r') && !inQuotes) {
                     if (c === '\r' && nextC === '\n') i++;
                     row.push(cell.trim());
                     if (row.some(r => r !== '')) rows.push(row);
@@ -962,21 +1391,19 @@
         function renderBranchTabs() {
             const counts = { ALL: stockList.length };
             stockList.forEach(i => { counts[i.branch] = (counts[i.branch] || 0) + 1; });
-            const branchNames = { 'ALL': 'รวมทุกสาขา', 'CNX': 'สาขาเชียงใหม่ (CNX)', 'HQ': 'สำนักงานใหญ่ (HQ)', 'BKK': 'สาขากรุงเทพ (BKK)' };
             const keys = ['ALL', ...Object.keys(counts).filter(k => k !== 'ALL').sort()];
 
             document.getElementById('branchTabsContainer').innerHTML = keys.map(k => `
                 <button class="branch-btn ${selectedBranch === k ? 'active' : ''}" onclick="setBranchFilter('${k}')">
                     <i class="fa-solid ${k === 'ALL' ? 'fa-building' : 'fa-store'}"></i>
-                    ${branchNames[k] || k} (${(counts[k] || 0).toLocaleString()})
+                    ${getBranchLabel(k)} (${(counts[k] || 0).toLocaleString()})
                 </button>
             `).join('');
         }
 
         function setBranchFilter(branch) {
             selectedBranch = branch;
-            const branchNames = { 'ALL': 'รวมทุกสาขา', 'CNX': 'สาขาเชียงใหม่ (CNX)', 'HQ': 'สำนักงานใหญ่ (HQ)', 'BKK': 'สาขากรุงเทพ (BKK)' };
-            document.getElementById('footerBranch').innerText = branchNames[branch] || branch;
+            document.getElementById('footerBranch').innerText = getBranchLabel(branch);
             currentPage = 1;
             renderBranchTabs();
             populateDropdowns();
@@ -988,14 +1415,14 @@
             const groups = [...new Set(baseList.map(i => i.group))].filter(Boolean).sort();
             const gSel = document.getElementById('groupFilter');
             const curG = gSel.value;
-            gSel.innerHTML = `<option value="">ทุกกลุ่มสินค้า (${groups.length})</option>` +
+            gSel.innerHTML = `<option value="">${t('allGroupsOpt', { count: groups.length })}</option>` +
                 groups.map(g => `<option value="${g}">${g}</option>`).join('');
             gSel.value = groups.includes(curG) ? curG : '';
 
             const scopes = [...new Set(baseList.map(i => i.scope))].filter(Boolean).sort();
             const sSel = document.getElementById('scopeFilter');
             const curS = sSel.value;
-            sSel.innerHTML = `<option value="">ทุกขอบเขต (${scopes.length})</option>` +
+            sSel.innerHTML = `<option value="">${t('allScopesOpt', { count: scopes.length })}</option>` +
                 scopes.map(s => `<option value="${s}">${s}</option>`).join('');
             sSel.value = scopes.includes(curS) ? curS : '';
         }
@@ -1028,7 +1455,7 @@
             });
 
             if (matches.length === 0) {
-                dd.innerHTML = '<div style="padding:12px; font-size:12px; color:#94a3b8; text-align:center;">ไม่พบสินค้าที่มีตัวอักษรนี้</div>';
+                dd.innerHTML = `<div style="padding:12px; font-size:12px; color:#94a3b8; text-align:center;">${escapeHtml(t('ddNoMatch'))}</div>`;
                 dd.classList.add('open');
                 return;
             }
@@ -1036,11 +1463,11 @@
             const maxPreview = 30;
             const visibleItems = matches.slice(0, maxPreview);
             const headerNote = matches.length > maxPreview
-                ? `แสดง ${maxPreview} จาก ${matches.length.toLocaleString()} รายการ (คลิกเพื่อกรอกยอด)`
-                : `พบ ${matches.length.toLocaleString()} รายการ (คลิกเพื่อกรอกยอด)`;
+                ? t('ddHeaderMany', { shown: maxPreview, total: matches.length.toLocaleString() })
+                : t('ddHeaderSome', { total: matches.length.toLocaleString() });
 
             dd.innerHTML =
-                `<div class="search-dropdown-header"><span>${escapeHtml(headerNote)}</span><span>คลิกเพื่อเปิดหน้าต่าง</span></div>` +
+                `<div class="search-dropdown-header"><span>${escapeHtml(headerNote)}</span><span>${escapeHtml(t('ddHeaderRight'))}</span></div>` +
                 visibleItems.map(item => {
                     const pickCode = item.code && item.code !== '-' ? item.code : (item.barcode || item.rowId);
                     return `
@@ -1048,14 +1475,14 @@
                             <div class="search-item-main">
                                 <div class="search-item-title">${escapeHtml(item.name)}</div>
                                 <div class="search-item-sub">
-                                    <span>รหัส: <strong>${escapeHtml(item.code)}</strong></span>
-                                    ${item.barcode ? `<span>บาร์โค้ด: ${escapeHtml(item.barcode)}</span>` : ''}
-                                    <span>สาขา: ${escapeHtml(item.branch)}</span>
+                                    <span><strong>${escapeHtml(item.code)}</strong></span>
+                                    ${item.barcode ? `<span>${escapeHtml(item.barcode)}</span>` : ''}
+                                    <span>${escapeHtml(item.branch)}</span>
                                 </div>
                             </div>
                             <div class="search-item-right">
-                                <div>ระบบ ${escapeHtml(formatQty(item.sysQty))} ${escapeHtml(item.unit)}</div>
-                                <div style="font-size:10px; color:#10b981;">+ กรอกยอด</div>
+                                <div>${escapeHtml(t('ddSysQty', { qty: formatQty(item.sysQty), unit: item.unit }))}</div>
+                                <div style="font-size:10px; color:#10b981;">${escapeHtml(t('ddAddAction'))}</div>
                             </div>
                         </div>
                     `;
@@ -1108,12 +1535,12 @@
 
                 const devices = await Html5Qrcode.getCameras();
                 if (!devices || devices.length === 0) {
-                    alert('ไม่พบกล้องในอุปกรณ์นี้ กรุณาตรวจสอบสิทธิ์การเข้าถึงกล้อง');
+                    alert(t('noCamera'));
                     return;
                 }
 
                 const camSelect = document.getElementById('cameraSelect');
-                camSelect.innerHTML = devices.map((d, idx) => `<option value="${d.id}">${d.label || 'กล้องตัวที่ ' + (idx + 1)}</option>`).join('');
+                camSelect.innerHTML = devices.map((d, idx) => `<option value="${d.id}">${d.label || t('camDefaultLabel', { idx: idx + 1 })}</option>`).join('');
                 const backCam = devices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('rear') || d.label.toLowerCase().includes('หลัง'));
                 if (backCam) camSelect.value = backCam.id;
 
@@ -1123,7 +1550,7 @@
 
                 await runScannerWithId(camSelect.value);
             } catch (err) {
-                alert('ไม่สามารถเปิดกล้องได้: ' + err);
+                alert(t('camError') + err);
             }
         }
 
@@ -1165,6 +1592,30 @@
             return branchPool.find(matcher) || stockList.find(matcher);
         }
 
+        function refreshOpenScanModalTexts() {
+            if (!modalTargetItem) return;
+            const item = modalTargetItem;
+            const prevQty = auditRecords[item.rowId] ? (parseDecimal5(auditRecords[item.rowId].qty) || 0) : 0;
+
+            document.getElementById('modalCodeText').innerText =
+                t('modalCodeText', { code: item.code }) +
+                (item.barcode && item.barcode !== item.code ? t('modalBarcodePart', { barcode: item.barcode }) : '');
+            document.getElementById('modalBranchText').innerText = item.branch;
+            document.getElementById('modalProdName').innerText = item.name;
+
+            const tags = [
+                item.group ? t('modalTagGroup', { val: item.group }) : '',
+                item.scope ? t('modalTagScope', { val: item.scope }) : '',
+                item.size ? t('modalTagSize', { val: item.size }) : '',
+                item.color ? t('modalTagColor', { val: item.color }) : ''
+            ].filter(Boolean);
+            document.getElementById('modalTags').innerHTML = tags.map(tag => `<span>${tag}</span>`).join('');
+
+            document.getElementById('modalSysQty').innerText = `${formatQty(item.sysQty)} ${item.unit}`;
+            document.getElementById('modalPrevQty').innerText = `${formatQty(prevQty)} ${item.unit}`;
+            updateModalPreview();
+        }
+
         function openScanModalForCode(scanned) {
             if (!ensureProfileBeforeAction()) return;
 
@@ -1192,26 +1643,9 @@
             modalRawCode = scanned;
             isModalOpen = true;
 
-            const prevQty = auditRecords[item.rowId] ? (parseDecimal5(auditRecords[item.rowId].qty) || 0) : 0;
-
-            document.getElementById('modalCodeText').innerText = `รหัสสินค้า: ${item.code}` + (item.barcode && item.barcode !== item.code ? ` | บาร์โค้ด: ${item.barcode}` : '');
-            document.getElementById('modalBranchText').innerText = item.branch;
-            document.getElementById('modalProdName').innerText = item.name;
-
-            const tags = [
-                item.group ? `กลุ่ม: ${item.group}` : '',
-                item.scope ? `ขอบเขต: ${item.scope}` : '',
-                item.size ? `ขนาด: ${item.size}` : '',
-                item.color ? `สี: ${item.color}` : ''
-            ].filter(Boolean);
-            document.getElementById('modalTags').innerHTML = tags.map(t => `<span>${t}</span>`).join('');
-
-            document.getElementById('modalSysQty').innerText = `${formatQty(item.sysQty)} ${item.unit}`;
-            document.getElementById('modalPrevQty').innerText = `${formatQty(prevQty)} ${item.unit}`;
-
             const qtyInput = document.getElementById('modalAddQtyInput');
             qtyInput.value = '1';
-            updateModalPreview();
+            refreshOpenScanModalTexts();
 
             document.getElementById('scanQtyModal').classList.add('open');
             playBeep(item.rowId.startsWith('EXTRA_') ? 'error' : 'detect');
@@ -1228,8 +1662,12 @@
             const rawVal = parseDecimal5(document.getElementById('modalAddQtyInput').value);
             const addVal = Number.isFinite(rawVal) && rawVal > 0 ? rawVal : 0;
             const newTotal = round5(prevQty + addVal);
-            document.getElementById('modalNewTotalPreview').innerText =
-                `ยอดรวมหลังบันทึก: ${formatQty(prevQty)} + ${formatQty(addVal)} = ${formatQty(newTotal)} ${modalTargetItem.unit}`;
+            document.getElementById('modalNewTotalPreview').innerText = t('modalNewTotalPreview', {
+                prev: formatQty(prevQty),
+                add: formatQty(addVal),
+                total: formatQty(newTotal),
+                unit: modalTargetItem.unit
+            });
         }
 
         function stepModalQty(delta) {
@@ -1267,7 +1705,7 @@
             if (!modalTargetItem) return;
             const addQty = parseDecimal5(document.getElementById('modalAddQtyInput').value);
             if (!Number.isFinite(addQty) || addQty <= 0) {
-                alert('กรุณาระบุจำนวนมากกว่า 0 (ทศนิยมไม่เกิน 5 ตำแหน่ง)');
+                alert(t('modalInvalidQty'));
                 return;
             }
             const targetId = modalTargetItem.rowId;
@@ -1480,14 +1918,24 @@
             const box = document.getElementById('lastScanBox');
             box.className = 'last-scan-box ' + (isUnknown ? 'active-error' : (diff === 0 ? 'active-match' : 'active-warn'));
 
-            document.getElementById('scanCodeLabel').innerText = `รหัสสินค้า: ${item.code}`;
+            document.getElementById('scanCodeLabel').innerText = t('scanCodePrefix', { code: item.code });
             document.getElementById('scanProdName').innerText = item.name;
             document.getElementById('scanMetaInfo').style.display = 'flex';
-            document.getElementById('scanBranchTag').innerText = `สาขา: ${item.branch}`;
-            document.getElementById('scanBarcodeTag').innerText = `บาร์โค้ด: ${item.barcode || '-'}`;
-            document.getElementById('scanGroup').innerText = `กลุ่ม: ${item.group}`;
-            document.getElementById('scanScope').innerText = `ขอบเขต: ${item.scope}`;
-            document.getElementById('scanWhoTag').innerText = rec ? `นับล่าสุดโดย: ${rec.staff}${rec.observer ? ' | สังเกต: ' + rec.observer : ''} (${rec.time})` : 'นับล่าสุดโดย: -';
+            document.getElementById('scanBranchTag').innerText = t('scanMetaBranch', { val: item.branch });
+            document.getElementById('scanBarcodeTag').innerText = t('scanMetaBarcode', { val: item.barcode || '-' });
+            document.getElementById('scanGroup').innerText = t('scanMetaGroup', { val: item.group });
+            document.getElementById('scanScope').innerText = t('scanMetaScope', { val: item.scope });
+
+            if (rec) {
+                const obsPart = rec.observer ? t('scanMetaObserverPart', { obs: rec.observer }) : '';
+                document.getElementById('scanWhoTag').innerText = t('scanMetaWho', {
+                    staff: rec.staff,
+                    obs: obsPart,
+                    time: rec.time
+                });
+            } else {
+                document.getElementById('scanWhoTag').innerText = t('scanMetaWhoEmpty');
+            }
 
             document.getElementById('scanSysQty').innerText = formatQty(item.sysQty);
             document.getElementById('scanActualQty').innerText = formatQty(actualQty);
@@ -1594,19 +2042,19 @@
             });
 
             document.getElementById('kpiTotalSku').innerText = totalSku.toLocaleString();
-            document.getElementById('kpiTotalPieces').innerText = `รวมระบบ ${formatQty(sumSys)} ชิ้น`;
+            document.getElementById('kpiTotalPieces').innerText = t('kpiTotalPcs', { qty: formatQty(sumSys) });
 
             document.getElementById('kpiUnauditedSku').innerText = (totalSku - auditedCount).toLocaleString();
-            document.getElementById('kpiUnauditedPieces').innerText = `ยอดระบบ ${formatQty(unauditedPieces)} ชิ้น`;
+            document.getElementById('kpiUnauditedPieces').innerText = t('kpiPendingPcs', { qty: formatQty(unauditedPieces) });
 
             document.getElementById('kpiMatchedSku').innerText = matchedCount.toLocaleString();
-            document.getElementById('kpiMatchedPieces').innerText = `นับได้ ${formatQty(matchedPieces)} ชิ้น`;
+            document.getElementById('kpiMatchedPieces').innerText = t('kpiMatchedPcs', { qty: formatQty(matchedPieces) });
 
             document.getElementById('kpiShortSku').innerText = shortCount.toLocaleString();
-            document.getElementById('kpiShortPieces').innerText = `ขาดรวม ${formatQty(shortPieces)} ชิ้น`;
+            document.getElementById('kpiShortPieces').innerText = t('kpiShortPcs', { qty: formatQty(shortPieces) });
 
             document.getElementById('kpiOverSku').innerText = overCount.toLocaleString();
-            document.getElementById('kpiOverPieces').innerText = `เกินรวม ${formatQty(overPieces, true)} ชิ้น`;
+            document.getElementById('kpiOverPieces').innerText = t('kpiOverPcs', { qty: formatQty(overPieces, true) });
 
             document.getElementById('footerSysUnits').innerText = formatQty(sumSys);
             document.getElementById('footerActualUnits').innerText = formatQty(sumActual);
@@ -1619,24 +2067,24 @@
             const pageData = filteredList.slice(start, start + rowsPerPage);
 
             if (pageData.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 24px; color: #94a3b8;">ไม่พบรายการสินค้า</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding: 24px; color: #94a3b8;">${escapeHtml(t('emptyTable'))}</td></tr>`;
             } else {
                 tbody.innerHTML = pageData.map(item => {
                     const rec = auditRecords[item.rowId];
                     const actual = rec ? (parseDecimal5(rec.qty) || 0) : 0;
                     const diff = round5(actual - item.sysQty);
 
-                    let badgeHtml = '<span class="badge badge-wait">ยังไม่นับ</span>';
+                    let badgeHtml = `<span class="badge badge-wait">${escapeHtml(t('badgeWait'))}</span>`;
                     if (rec) {
-                        if (diff === 0) badgeHtml = '<span class="badge badge-ok">ตรงตามระบบ</span>';
-                        else if (diff < 0) badgeHtml = `<span class="badge badge-short">ขาด ${formatQty(Math.abs(diff))}</span>`;
-                        else badgeHtml = `<span class="badge badge-diff">เกิน ${formatQty(diff, true)}</span>`;
+                        if (diff === 0) badgeHtml = `<span class="badge badge-ok">${escapeHtml(t('badgeOk'))}</span>`;
+                        else if (diff < 0) badgeHtml = `<span class="badge badge-short">${escapeHtml(t('badgeShort', { qty: formatQty(Math.abs(diff)) }))}</span>`;
+                        else badgeHtml = `<span class="badge badge-diff">${escapeHtml(t('badgeDiff', { qty: formatQty(diff, true) }))}</span>`;
                     }
 
                     const subDetails = [
-                        item.size ? `ขนาด: ${item.size}` : '',
-                        item.color ? `สี: ${item.color}` : '',
-                        item.shelf !== '-' ? `ช่วงไซส์: ${item.shelf}` : ''
+                        item.size ? t('detailSize', { val: item.size }) : '',
+                        item.color ? t('detailColor', { val: item.color }) : '',
+                        item.shelf !== '-' ? t('detailShelf', { val: item.shelf }) : ''
                     ].filter(Boolean).join(' | ');
 
                     return `
@@ -1664,7 +2112,7 @@
                                         onchange="setDirectCount('${item.rowId}', this.value)"
                                         onkeypress="if(event.key==='Enter') this.blur()">
                                     <button class="qty-btn" onclick="processCount('${item.rowId}', 1)">+</button>
-                                    <button class="btn-match-row" onclick="setExactMatch('${item.rowId}')">✓ ตรง</button>
+                                    <button class="btn-match-row" onclick="setExactMatch('${item.rowId}')">${escapeHtml(t('btnMatchRow'))}</button>
                                 </div>
                             </td>
                             <td style="text-align:right; font-weight:700; color:${!rec ? '#94a3b8' : (diff===0 ? '#10b981' : '#ef4444')};">
@@ -1673,11 +2121,11 @@
                             <td>
                                 ${badgeHtml}
                                 ${rec && rec.staff ? `<div style="font-size:10px; color:#64748b; margin-top:2px;">${rec.staff}</div>` : ''}
-                                ${rec && rec.observer ? `<div style="font-size:9px; color:#94a3b8;">สังเกต: ${rec.observer}</div>` : ''}
+                                ${rec && rec.observer ? `<div style="font-size:9px; color:#94a3b8;">${escapeHtml(t('observerLabel', { val: rec.observer }))}</div>` : ''}
                             </td>
                             <td>
                                 <input type="text" class="form-control" style="padding: 4px 8px; font-size: 11px; min-width: 120px;"
-                                    placeholder="หมายเหตุ..." value="${rec ? (rec.note || '') : ''}"
+                                    placeholder="${escapeHtml(t('notePlaceholder'))}" value="${rec ? (rec.note || '') : ''}"
                                     onchange="saveRowNote('${item.rowId}', this.value)">
                             </td>
                         </tr>
@@ -1687,7 +2135,11 @@
 
             const total = filteredList.length;
             const totalPages = Math.ceil(total / rowsPerPage) || 1;
-            document.getElementById('tableInfo').innerText = `แสดง ${total === 0 ? 0 : start + 1} ถึง ${Math.min(start + rowsPerPage, total)} จากทั้งหมด ${total.toLocaleString()} รายการ`;
+            document.getElementById('tableInfo').innerText = t('tableInfo', {
+                from: total === 0 ? 0 : start + 1,
+                to: Math.min(start + rowsPerPage, total),
+                total: total.toLocaleString()
+            });
 
             const pagContainer = document.getElementById('paginationBtns');
             pagContainer.innerHTML = '';
@@ -1712,14 +2164,16 @@
             const defaultObserver = document.getElementById('observerNameInput').value.trim() || '-';
             const defaultDate = document.getElementById('auditDateInput').value || '-';
 
-            const headers = ['วันที่ตรวจนับ', 'สาขา', 'รหัสทีม', 'ผู้ตรวจนับล่าสุด', 'ผู้สังเกต', 'รหัสสินค้า', 'ชื่อบาร์โค้ด', 'ชื่อสินค้า', 'กลุ่ม', 'ขอบเขต', 'ยอดในระบบ', 'นับได้จริงรวม', 'ผลต่าง', 'สถานะ', 'หมายเหตุ', 'เวลา'];
+            const headers = t('csvHeaders');
             const rows = [headers];
 
             filteredList.forEach(item => {
                 const rec = auditRecords[item.rowId];
                 const actual = rec ? (parseDecimal5(rec.qty) || 0) : 0;
                 const diff = round5(actual - item.sysQty);
-                const status = !rec ? 'ยังไม่นับ' : (diff === 0 ? 'ตรงตามระบบ' : (diff < 0 ? 'ขาด' : 'เกิน'));
+                const status = !rec
+                    ? t('csvStatusWait')
+                    : (diff === 0 ? t('csvStatusOk') : (diff < 0 ? t('csvStatusShort') : t('csvStatusOver')));
 
                 const rowDate = rec && rec.auditDate ? rec.auditDate : defaultDate;
                 const rowTeam = rec ? (rec.team || defaultTeam) : '-';
@@ -1748,12 +2202,13 @@
         }
 
         async function resetAllCounts() {
-            if (confirm('ยืนยันการล้างยอดตรวจนับทั้งหมด (รวมถึงยอดที่ซิงค์ร่วมกับทีมงานทุกคน) ใช่หรือไม่?')) {
+            if (confirm(t('resetConfirm'))) {
                 auditRecords = {};
                 await fetch(`${FIREBASE_URL}/audit_records.json`, { method: 'DELETE' });
+                lastActiveRowId = '';
                 document.getElementById('lastScanBox').className = 'last-scan-box';
-                document.getElementById('scanCodeLabel').innerText = 'พร้อมตรวจนับสต๊อก...';
-                document.getElementById('scanProdName').innerText = 'ส่องบาร์โค้ดหรือพิมพ์รหัสเพื่อกรอกจำนวนสินค้า';
+                document.getElementById('scanCodeLabel').innerText = t('scanReadyTitle');
+                document.getElementById('scanProdName').innerText = t('scanReadyDesc');
                 document.getElementById('scanMetaInfo').style.display = 'none';
                 document.getElementById('scanSysQty').innerText = '0';
                 document.getElementById('scanActualQty').innerText = '0';
