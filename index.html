@@ -62,6 +62,8 @@
         .btn-green:hover { background-color: #059669; }
         .btn-danger { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
         .btn-danger:hover { background-color: var(--accent-red); color: #ffffff; }
+        .btn-danger-solid { background-color: var(--accent-red); color: #ffffff; }
+        .btn-danger-solid:hover { background-color: #dc2626; }
         .btn-outline { background-color: transparent; color: #cbd5e1; border: 1px solid #334155; }
         .btn-outline:hover { background-color: #1e293b; color: #ffffff; }
 
@@ -192,6 +194,11 @@
             display: flex; justify-content: space-between; align-items: center;
             border-bottom: 3px solid var(--accent-cyan);
         }
+        .modal-header-danger {
+            background: #450a0a; color: #ffffff; padding: 16px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 3px solid var(--accent-red);
+        }
         .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
         .modal-prod-box {
             background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 14px;
@@ -225,6 +232,31 @@
             padding: 14px 20px; background: #f8fafc; border-top: 1px solid var(--border-color);
             display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px;
         }
+
+        .reset-warning-box {
+            background: #fef2f2; border: 2px solid #fca5a5; border-radius: 10px;
+            padding: 14px; color: #991b1b; font-size: 12.5px; line-height: 1.5;
+        }
+        .reset-target-pill {
+            display: inline-block; margin-top: 6px; padding: 3px 10px;
+            background: #ef4444; color: #ffffff; border-radius: 999px;
+            font-size: 11px; font-weight: 800;
+        }
+        .reset-actor-box {
+            background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 10px 12px; font-size: 11.5px; color: #334155;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .reset-keyword-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 6px;
+            background: #fee2e2; color: #b91c1c; font-weight: 800; font-size: 13px;
+            border: 1px dashed #f87171;
+        }
+        .reset-confirm-input {
+            width: 100%; padding: 11px 14px; border: 2px solid #cbd5e1; border-radius: 8px;
+            font-size: 15px; font-weight: 800; text-align: center; outline: none; background: #ffffff;
+        }
+        .reset-confirm-input:focus { border-color: var(--accent-red); }
 
         .setup-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
         .setup-error { color: var(--accent-red); font-size: 12px; font-weight: 700; display: none; background: #fef2f2; padding: 8px 12px; border-radius: 6px; border: 1px solid #fecaca; }
@@ -265,7 +297,7 @@
             <button class="btn btn-outline" onclick="openSetupModal(true)"><i class="fa-solid fa-user-pen"></i> <span data-i18n="btnTeamInfo">Team Info</span></button>
             <button class="btn btn-outline" onclick="loadStockData()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btnSync">Sync Sheets</span></button>
             <button class="btn btn-green" onclick="exportAuditCSV()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btnExport">Export Excel / CSV</span></button>
-            <button class="btn btn-danger" onclick="resetAllCounts()"><i class="fa-solid fa-trash-can"></i> <span data-i18n="btnReset">Reset Counts</span></button>
+            <button class="btn btn-danger" onclick="openResetModal()"><i class="fa-solid fa-trash-can"></i> <span data-i18n="btnReset">Reset Counts</span></button>
         </div>
     </header>
 
@@ -585,6 +617,53 @@
         </div>
     </div>
 
+    <div class="modal-backdrop" id="resetConfirmModal">
+        <div class="modal-card">
+            <div class="modal-header-danger">
+                <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span data-i18n="resetModalTitle">Confirm Reset Audit Counts</span>
+                </div>
+                <button type="button" onclick="closeResetModal()" style="background:none; border:none; color:#fca5a5; font-size:20px; cursor:pointer;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="reset-warning-box">
+                    <div style="font-weight:800; margin-bottom:4px;" data-i18n="resetWarningHead">⚠️ Irreversible Action — Counted data will be permanently deleted!</div>
+                    <div data-i18n="resetWarningBody">This action will delete synced audit counts for the selected branch and log the person who triggered it.</div>
+                    <div class="reset-target-pill" id="resetScopeBadge">Target: -</div>
+                </div>
+
+                <div class="reset-actor-box">
+                    <div id="resetActorLine"><span data-i18n="resetActorLabel">Triggered by:</span> <strong>-</strong></div>
+                    <div id="resetLastLogLine" style="color:#64748b;"><span data-i18n="resetLastLogLabel">Last reset log:</span> -</div>
+                </div>
+
+                <div style="font-size:12.5px; font-weight:700; color:#1e293b;">
+                    <span data-i18n="resetTypePrompt">Type</span>
+                    <span class="reset-keyword-badge" data-i18n="resetKeyword">ยืนยัน</span>
+                    <span data-i18n="resetTypeSuffix">to unlock deletion:</span>
+                </div>
+
+                <input type="text" id="resetConfirmInput" class="reset-confirm-input" autocomplete="off"
+                    data-i18n-placeholder="resetInputPh" placeholder="Type ยืนยัน..."
+                    oninput="clearResetError()"
+                    onkeypress="if(event.key==='Enter') executeResetCounts()">
+
+                <div class="setup-error" id="resetErrorBox"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" style="color:#475569; border-color:#cbd5e1; justify-content:center; padding:12px;" onclick="closeResetModal()">
+                    <span data-i18n="btnCancel">Cancel</span>
+                </button>
+                <button type="button" id="confirmResetBtn" class="btn btn-danger-solid" style="justify-content:center; padding:12px; font-size:14px;" onclick="executeResetCounts()">
+                    <i class="fa-solid fa-trash-can"></i> <span data-i18n="btnConfirmReset">Confirm Reset</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <footer>
         <div class="footer-stats">
             <div><span class="stat-label" data-i18n="footBranch">Branch:</span><span class="stat-val" id="footerBranch">All Branches</span></div>
@@ -601,6 +680,7 @@
         const FIREBASE_URL = 'https://yolance-stock-default-rtdb.asia-southeast1.firebasedatabase.app';
         const DECIMALS = 5;
         const DECIMAL_FACTOR = Math.pow(10, DECIMALS);
+        const RESET_KEYWORD = 'ยืนยัน';
 
         const I18N = {
             ENG: {
@@ -743,13 +823,27 @@
                 modalInvalidQty: 'Please enter a quantity greater than 0 (up to 5 decimal places).',
                 btnCancel: 'Cancel',
                 btnAddSave: 'Add & Save',
+                resetModalTitle: 'Confirm Reset Audit Counts',
+                resetWarningHead: '⚠️ Irreversible Action — Counted data will be permanently deleted!',
+                resetWarningBody: 'This action will delete synced audit counts for the selected branch and log the person who triggered it.',
+                resetTargetBranch: 'Target Scope: {branch} ({count} counted records)',
+                resetActorLabel: 'Triggered by:',
+                resetLastLogLabel: 'Last reset log:',
+                resetLastLogNone: 'No previous reset log recorded',
+                resetLastLogText: '{actor} on {branch} ({count} items) at {time}',
+                resetTypePrompt: 'Type',
+                resetKeyword: 'ยืนยัน',
+                resetTypeSuffix: 'to unlock deletion:',
+                resetInputPh: 'Type ยืนยัน...',
+                resetMismatchError: '⚠️ Please type "ยืนยัน" to confirm resetting counts.',
+                resetProcessing: 'Deleting...',
+                btnConfirmReset: 'Confirm Reset',
                 footBranch: 'Branch:',
                 footStaff: 'Team / Auditor / Observer:',
                 footSys: 'Total System Qty:',
                 footActual: 'Total Counted Qty:',
                 footerUnassignedAuditor: 'Unassigned auditor',
                 footerObserverPrefix: '(Observer: {obs})',
-                resetConfirm: 'Confirm resetting all audit counts (including counts synced across all team members)?',
                 csvHeaders: ['Audit Date', 'Branch', 'Team Code', 'Last Auditor', 'Observer', 'Item Code', 'Barcode Name', 'Product Name', 'Group', 'Scope', 'System Qty', 'Counted Total', 'Diff', 'Status', 'Note', 'Time'],
                 csvStatusWait: 'Pending',
                 csvStatusOk: 'Matched',
@@ -896,13 +990,27 @@
                 modalInvalidQty: 'กรุณาระบุจำนวนมากกว่า 0 (ทศนิยมไม่เกิน 5 ตำแหน่ง)',
                 btnCancel: 'ยกเลิก',
                 btnAddSave: 'บวกเพิ่มและบันทึก',
+                resetModalTitle: 'ยืนยันการล้างยอดตรวจนับ',
+                resetWarningHead: '⚠️ คำเตือนสำคัญ — ข้อมูลยอดนับจะถูกลบและย้อนกลับไม่ได้!',
+                resetWarningBody: 'การดำเนินการนี้จะลบยอดนับที่ซิงค์ไว้เฉพาะสาขาที่เลือก และบันทึกชื่อผู้กดล้างยอดนับลงระบบ',
+                resetTargetBranch: 'ขอบเขตที่จะล้าง: {branch} (ยอดนับที่บันทึกอยู่ {count} รายการ)',
+                resetActorLabel: 'ผู้กดล้างยอดนับ:',
+                resetLastLogLabel: 'ประวัติการล้างล่าสุด:',
+                resetLastLogNone: 'ยังไม่พบประวัติการล้างยอดนับ',
+                resetLastLogText: '{actor} ล้าง {branch} ({count} รายการ) เวลา {time}',
+                resetTypePrompt: 'กรุณาพิมพ์คำว่า',
+                resetKeyword: 'ยืนยัน',
+                resetTypeSuffix: 'เพื่อปลดล็อกการลบข้อมูล:',
+                resetInputPh: 'พิมพ์คำว่า ยืนยัน...',
+                resetMismatchError: '⚠️ กรุณาพิมพ์คำว่า "ยืนยัน" ให้ถูกต้องก่อนกดยืนยันล้างยอดนับ',
+                resetProcessing: 'กำลังลบข้อมูล...',
+                btnConfirmReset: 'ยืนยันล้างยอดนับ',
                 footBranch: 'สาขา:',
                 footStaff: 'ทีม/ผู้ตรวจนับ/ผู้สังเกต:',
                 footSys: 'รวมยอดในระบบ:',
                 footActual: 'รวมยอดนับจริง:',
                 footerUnassignedAuditor: 'ยังไม่ระบุผู้นับ',
                 footerObserverPrefix: '(ผู้สังเกต: {obs})',
-                resetConfirm: 'ยืนยันการล้างยอดตรวจนับทั้งหมด (รวมถึงยอดที่ซิงค์ร่วมกับทีมงานทุกคน) ใช่หรือไม่?',
                 csvHeaders: ['วันที่ตรวจนับ', 'สาขา', 'รหัสทีม', 'ผู้ตรวจนับล่าสุด', 'ผู้สังเกต', 'รหัสสินค้า', 'ชื่อบาร์โค้ด', 'ชื่อสินค้า', 'กลุ่ม', 'ขอบเขต', 'ยอดในระบบ', 'นับได้จริงรวม', 'ผลต่าง', 'สถานะ', 'หมายเหตุ', 'เวลา'],
                 csvStatusWait: 'ยังไม่นับ',
                 csvStatusOk: 'ตรงตามระบบ',
@@ -954,6 +1062,10 @@
             if (!lastActiveRowId) {
                 document.getElementById('scanCodeLabel').innerText = t('scanReadyTitle');
                 document.getElementById('scanProdName').innerText = t('scanReadyDesc');
+            }
+
+            if (isResetModalOpen) {
+                refreshResetModalTexts();
             }
         }
 
@@ -1017,14 +1129,17 @@
         let stockList = [];
         let filteredList = [];
         let auditRecords = {};
+        let resetLogs = {};
         let selectedBranch = 'ALL';
         let currentPage = 1;
         let html5QrCode = null;
         let isCameraRunning = false;
         let isModalOpen = false;
+        let isResetModalOpen = false;
         let modalTargetItem = null;
         let modalRawCode = '';
         let sseStream = null;
+        let resetLogsStream = null;
         let lastActiveRowId = '';
 
         function escapeHtml(text) {
@@ -1158,6 +1273,7 @@
             localStorage.setItem('bz_date', document.getElementById('auditDateInput').value);
             validateMetaInputs();
             updateFooterStaff();
+            if (isResetModalOpen) refreshResetModalTexts();
         }
 
         function updateFooterStaff() {
@@ -1183,6 +1299,10 @@
                 sseStream.close();
                 sseStream = null;
             }
+            if (resetLogsStream) {
+                resetLogsStream.close();
+                resetLogsStream = null;
+            }
 
             try {
                 sseStream = new EventSource(`${FIREBASE_URL}/audit_records.json`);
@@ -1202,6 +1322,7 @@
                         const activeItem = stockList.find(i => i.rowId === lastActiveRowId);
                         if (activeItem) updateLastScanCard(activeItem, auditRecords[lastActiveRowId]);
                     }
+                    if (isResetModalOpen) refreshResetModalTexts();
                     rtStreamState = 'online';
                     renderRealtimeStatusBadge();
                 });
@@ -1220,6 +1341,7 @@
                         const activeItem = stockList.find(i => i.rowId === lastActiveRowId);
                         if (activeItem) updateLastScanCard(activeItem, auditRecords[lastActiveRowId]);
                     }
+                    if (isResetModalOpen) refreshResetModalTexts();
                 });
 
                 sseStream.onerror = () => {
@@ -1230,6 +1352,31 @@
                 rtStreamState = 'error';
                 renderRealtimeStatusBadge();
             }
+
+            try {
+                resetLogsStream = new EventSource(`${FIREBASE_URL}/reset_logs.json`);
+                resetLogsStream.addEventListener('put', (e) => {
+                    const msg = JSON.parse(e.data);
+                    if (msg.path === '/') {
+                        resetLogs = msg.data || {};
+                    } else {
+                        const logKey = msg.path.replace(/^\//, '');
+                        if (msg.data === null) delete resetLogs[logKey];
+                        else resetLogs[logKey] = msg.data;
+                    }
+                    if (isResetModalOpen) refreshResetModalTexts();
+                });
+                resetLogsStream.addEventListener('patch', (e) => {
+                    const msg = JSON.parse(e.data);
+                    if (msg.path === '/' && msg.data) {
+                        Object.assign(resetLogs, msg.data);
+                    } else if (msg.data) {
+                        const logKey = msg.path.replace(/^\//, '');
+                        resetLogs[logKey] = { ...(resetLogs[logKey] || {}), ...msg.data };
+                    }
+                    if (isResetModalOpen) refreshResetModalTexts();
+                });
+            } catch (err) {}
         }
 
         function syncExtraItemsFromRecords() {
@@ -1510,6 +1657,7 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeSearchDropdown();
+                if (isResetModalOpen) closeResetModal();
             }
         });
 
@@ -2201,19 +2349,163 @@
             link.click();
         }
 
-        async function resetAllCounts() {
-            if (confirm(t('resetConfirm'))) {
-                auditRecords = {};
-                await fetch(`${FIREBASE_URL}/audit_records.json`, { method: 'DELETE' });
-                lastActiveRowId = '';
-                document.getElementById('lastScanBox').className = 'last-scan-box';
-                document.getElementById('scanCodeLabel').innerText = t('scanReadyTitle');
-                document.getElementById('scanProdName').innerText = t('scanReadyDesc');
-                document.getElementById('scanMetaInfo').style.display = 'none';
-                document.getElementById('scanSysQty').innerText = '0';
-                document.getElementById('scanActualQty').innerText = '0';
-                document.getElementById('scanDiffQty').innerText = '0';
+        function getTargetRowIdsForBranch(branchCode) {
+            if (branchCode === 'ALL') {
+                return Object.keys(auditRecords);
+            }
+            const knownIdsInBranch = new Set(
+                stockList.filter(i => i.branch === branchCode).map(i => i.rowId)
+            );
+            return Object.keys(auditRecords).filter(rowId => {
+                if (knownIdsInBranch.has(rowId)) return true;
+                const recBranch = (auditRecords[rowId] && auditRecords[rowId].branch || '').toUpperCase();
+                return recBranch === branchCode.toUpperCase();
+            });
+        }
+
+        function getLatestResetLog() {
+            const entries = Object.values(resetLogs || {});
+            if (!entries.length) return null;
+            entries.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            return entries[0];
+        }
+
+        function refreshResetModalTexts() {
+            const targetKeys = getTargetRowIdsForBranch(selectedBranch);
+            document.getElementById('resetScopeBadge').innerText = t('resetTargetBranch', {
+                branch: getBranchLabel(selectedBranch),
+                count: targetKeys.length.toLocaleString()
+            });
+
+            const meta = getCurrentMetaPayload();
+            const actorSummary = [
+                meta.staff || t('footerUnassignedAuditor'),
+                meta.observer ? t('footerObserverPrefix', { obs: meta.observer }) : ''
+            ].filter(Boolean).join(' ');
+
+            document.getElementById('resetActorLine').innerHTML =
+                `<span>${escapeHtml(t('resetActorLabel'))}</span> <strong>${escapeHtml(actorSummary)}</strong>`;
+
+            const latestLog = getLatestResetLog();
+            if (latestLog) {
+                const logActor = latestLog.staff || t('footerUnassignedAuditor');
+                const logObs = latestLog.observer ? ` ${t('footerObserverPrefix', { obs: latestLog.observer })}` : '';
+                const logBranch = getBranchLabel(latestLog.branch || 'ALL');
+                const logTime = [latestLog.auditDate, latestLog.time].filter(Boolean).join(' ') || '-';
+                document.getElementById('resetLastLogLine').innerHTML =
+                    `<span>${escapeHtml(t('resetLastLogLabel'))}</span> ` +
+                    escapeHtml(t('resetLastLogText', {
+                        actor: logActor + logObs,
+                        branch: logBranch,
+                        count: Number(latestLog.clearedCount || 0).toLocaleString(),
+                        time: logTime
+                    }));
+            } else {
+                document.getElementById('resetLastLogLine').innerHTML =
+                    `<span>${escapeHtml(t('resetLastLogLabel'))}</span> ${escapeHtml(t('resetLastLogNone'))}`;
+            }
+        }
+
+        function clearResetError() {
+            document.getElementById('resetErrorBox').style.display = 'none';
+        }
+
+        function openResetModal() {
+            if (!ensureProfileBeforeAction()) return;
+            isResetModalOpen = true;
+            const input = document.getElementById('resetConfirmInput');
+            input.value = '';
+            clearResetError();
+            refreshResetModalTexts();
+            document.getElementById('resetConfirmModal').classList.add('open');
+            setTimeout(() => {
+                input.focus();
+            }, 80);
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetConfirmModal').classList.remove('open');
+            document.getElementById('resetConfirmInput').value = '';
+            clearResetError();
+            isResetModalOpen = false;
+        }
+
+        async function executeResetCounts() {
+            if (!ensureProfileBeforeAction()) {
+                closeResetModal();
+                return;
+            }
+
+            const typed = document.getElementById('resetConfirmInput').value.trim();
+            if (typed !== RESET_KEYWORD) {
+                const errBox = document.getElementById('resetErrorBox');
+                errBox.innerText = t('resetMismatchError');
+                errBox.style.display = 'block';
+                playBeep('error');
+                return;
+            }
+
+            const btn = document.getElementById('confirmResetBtn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${escapeHtml(t('resetProcessing'))}`;
+
+            try {
+                const targetBranch = selectedBranch;
+                const targetRowIds = getTargetRowIdsForBranch(targetBranch);
+                const meta = getCurrentMetaPayload();
+                const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                if (targetBranch === 'ALL') {
+                    auditRecords = {};
+                    await fetch(`${FIREBASE_URL}/audit_records.json`, { method: 'DELETE' });
+                } else {
+                    for (const rowId of targetRowIds) {
+                        delete auditRecords[rowId];
+                        await pushRecordToCloud(rowId, null);
+                    }
+                }
+
+                const logEntry = {
+                    branch: targetBranch,
+                    clearedCount: targetRowIds.length,
+                    team: meta.team,
+                    staffOnly: meta.staffOnly,
+                    staff: meta.staff,
+                    observer: meta.observer,
+                    auditDate: meta.auditDate,
+                    time: nowTime,
+                    timestamp: Date.now()
+                };
+                const logKey = `LOG_${Date.now()}`;
+                resetLogs[logKey] = logEntry;
+                await fetch(`${FIREBASE_URL}/reset_logs/${encodeURIComponent(logKey)}.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify(logEntry)
+                });
+
+                const activeItem = lastActiveRowId ? stockList.find(i => i.rowId === lastActiveRowId) : null;
+                const shouldClearScanCard = !activeItem
+                    ? (targetBranch === 'ALL')
+                    : (targetBranch === 'ALL' || activeItem.branch === targetBranch);
+
+                if (shouldClearScanCard) {
+                    lastActiveRowId = '';
+                    document.getElementById('lastScanBox').className = 'last-scan-box';
+                    document.getElementById('scanCodeLabel').innerText = t('scanReadyTitle');
+                    document.getElementById('scanProdName').innerText = t('scanReadyDesc');
+                    document.getElementById('scanMetaInfo').style.display = 'none';
+                    document.getElementById('scanSysQty').innerText = '0';
+                    document.getElementById('scanActualQty').innerText = '0';
+                    document.getElementById('scanDiffQty').innerText = '0';
+                }
+
                 applyFilters();
+                playBeep('ok');
+                closeResetModal();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
             }
         }
 
